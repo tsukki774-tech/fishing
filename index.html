@@ -1,705 +1,1243 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>異界釣師アングラーズRPG（プロトタイプ）</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ANGLER ODYSSEY - 異界釣師2Dドット絵RPG</title>
 <style>
-  :root {
-    --bg: #0f172a;
-    --panel: #1e293b;
-    --panel-2: #0b1120;
-    --accent: #38bdf8;
-    --gold: #facc15;
-    --danger: #ef4444;
-    --ok: #22c55e;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-  }
-  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
-    display: flex;
-    justify-content: center;
-    min-height: 100vh;
-  }
-  .app {
-    width: 100%;
-    max-width: 520px;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  header {
-    background: var(--panel);
-    border: 1px solid #334155;
-    border-radius: 12px;
-    padding: 10px 14px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  header h1 {
-    font-size: 15px;
-    margin: 0;
-    letter-spacing: 0.02em;
-  }
-  .stats-bar {
-    display: flex;
-    gap: 10px;
-    font-size: 12px;
-    color: var(--muted);
-  }
-  .stats-bar span strong { color: var(--text); }
-  .card {
-    background: var(--panel);
-    border: 1px solid #334155;
-    border-radius: 12px;
-    padding: 12px;
-  }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; }
-  button {
-    background: #334155;
-    color: var(--text);
-    border: 1px solid #475569;
-    border-radius: 10px;
-    padding: 10px 14px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: transform 0.06s ease, background 0.15s ease;
-    touch-action: manipulation;
-  }
-  button:active { transform: scale(0.97); }
-  button.primary { background: #0284c7; border-color: #38bdf8; }
-  button.gold { background: #ca8a04; border-color: #fde047; color: #090d16; }
-  button.danger { background: #b91c1c; border-color: #f87171; }
-  button:disabled { opacity: 0.45; cursor: not-allowed; }
-  .stage-btn { flex: 1; min-width: 130px; text-align: left; }
-  .stage-btn small { display: block; color: #cbd5e1; font-weight: 400; font-size: 11px; margin-top: 2px; }
-  .log {
-    background: var(--panel-2);
-    border: 1px solid #1e293b;
-    border-radius: 10px;
-    padding: 8px 10px;
-    height: 92px;
-    overflow-y: auto;
-    font-size: 12px;
-    line-height: 1.45;
-    color: #e2e8f0;
-  }
-  canvas {
-    width: 100%;
-    height: 250px;
-    display: block;
-    border-radius: 10px;
-    background: #091224;
-    border: 1px solid #334155;
-  }
-  .meter-wrap { margin-top: 8px; }
-  .meter-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
-  .bar-bg {
-    height: 14px;
-    background: #0b1120;
-    border-radius: 999px;
-    overflow: hidden;
-    border: 1px solid #334155;
-  }
-  .bar-fill { height: 100%; width: 0%; transition: width 0.06s linear, background 0.12s ease; }
-  .controls-fish {
-    display: grid;
-    grid-template-columns: 1.4fr 1fr;
-    gap: 8px;
-    margin-top: 10px;
-  }
-  .reel-btn {
-    padding: 16px 12px;
-    font-size: 15px;
-    background: #0369a1;
-    border-color: #7dd3fc;
-  }
-  .reel-btn.active {
-    background: #0284c7;
-    box-shadow: 0 0 0 2px #7dd3fc inset;
-  }
-  .ease-btn {
-    padding: 16px 12px;
-    font-size: 14px;
-    background: #15803d;
-    border-color: #86efac;
-  }
-  .badge {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
-  }
-  .r1 { background: #475569; color: #f8fafc; }
-  .r2 { background: #1d4ed8; color: #dbeafe; }
-  .r3 { background: #7e22ce; color: #f3e8ff; }
-  .r4 { background: linear-gradient(90deg, #f59e0b, #ef4444); color: #fff; }
-  .cutin {
-    position: fixed;
-    inset: 0;
-    background: rgba(2, 6, 23, 0.82);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 50;
-    padding: 20px;
-  }
-  .cutin.show { display: flex; }
-  .cutin-box {
-    max-width: 380px;
-    width: 100%;
-    background: linear-gradient(160deg, #1e293b, #0f172a);
-    border: 2px solid var(--gold);
-    border-radius: 16px;
-    padding: 20px;
-    text-align: center;
-    box-shadow: 0 0 40px rgba(250, 204, 21, 0.35);
-  }
-  .cutin-box h2 { margin: 8px 0 6px; font-size: 22px; color: var(--gold); }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-  .mini-card {
-    background: var(--panel-2);
-    border: 1px solid #334155;
-    border-radius: 10px;
-    padding: 8px;
-    font-size: 12px;
-  }
+:root{
+  --gold:#f4d27a;--panel:#182337;--line:#7186a8;--ink:#f3f0df;--muted:#b8c4d8;
+  --ok:#4cc480;--danger:#ef5350;--water:#38bdf8;
+}
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#101827;color:var(--ink);font-family:ui-monospace,Consolas,"Hiragino Sans","Noto Sans JP",monospace;display:flex;justify-content:center;min-height:100vh}
+#app{width:min(100%,960px);padding:12px;display:flex;flex-direction:column;gap:10px}
+header{text-align:center;padding:4px 6px}
+h1{margin:0;color:var(--gold);font-size:clamp(24px,5vw,40px);letter-spacing:.14em;text-shadow:3px 3px #5c3f1c}
+header p{margin:3px 0 0;color:var(--muted);font-size:11px;letter-spacing:.12em}
+.panel{background:linear-gradient(145deg,#25344d,#151f30);border:3px solid var(--line);box-shadow:0 5px 0 #080d16;padding:10px 12px;border-radius:5px}
+#screen{position:relative;background:#0b1320;border:4px solid #8797a9;box-shadow:inset 0 0 0 3px #26364c;overflow:hidden;border-radius:4px}
+canvas.pixel-canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
+#areaBanner{position:absolute;top:13%;left:50%;transform:translateX(-50%);background:rgba(12,18,30,.92);border:2px solid var(--gold);box-shadow:0 4px 16px rgba(0,0,0,.7);color:#fff3c4;padding:7px 20px;font-size:14px;font-weight:bold;letter-spacing:.15em;pointer-events:none;opacity:0;transition:opacity .35s ease;white-space:nowrap;z-index:10;border-radius:3px}
+#areaBanner.show{opacity:1}
+#hud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;align-items:center}
+.pill{background:#2d4263;border:1px solid var(--gold);color:#fff3c4;padding:2px 8px;border-radius:3px;font-weight:bold}
+.sub-pill{background:#22354f;border:1px solid #7fb4ff;color:#cce4ff;padding:2px 7px;border-radius:3px;font-size:11px}
+.buff-pill{background:#243d2c;border:1px solid #68d68d;color:#b8ffcf;padding:2px 7px;border-radius:3px;font-size:11px}
+.gold{color:var(--gold)}
+button{font:inherit;color:#fff;background:#344b68;border:2px solid #91a5c0;padding:8px 11px;cursor:pointer;box-shadow:0 3px 0 #101827;border-radius:3px;touch-action:manipulation}
+button:hover{background:#48668b}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #101827}
+button.primary{background:#765c2c;border-color:#e6c77c;color:#fff4cf}
+button.primary:hover{background:#8f7036}
+button.fish-btn{background:#1b4f72;border-color:#5dade2;color:#e8f8f5}
+button.fish-btn:hover{background:#21618c}
+button.tab-btn{background:#1c293d;border-color:#566a8a;color:#b8c4d8}
+button.tab-btn.active{background:#3a5275;border-color:var(--gold);color:#fff4cf;font-weight:bold}
+button:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.row>*{flex:1}
+#actions{display:flex;gap:8px;flex-wrap:wrap}
+#actions button{flex:1;min-width:105px}
+#log{min-height:54px;font-size:12px;line-height:1.6;color:#dce6f5}
+#title,#menu,#craftModal,#battleOverlay,#fishOverlay{display:none}
+#title{display:block;text-align:center;padding:22px 14px}
+#title .emblem{font-size:40px;margin:10px 0;color:var(--gold);text-shadow:3px 3px #6d4d25}
+#title p{color:var(--muted);font-size:13px;line-height:1.8}
+.small{font-size:11px;color:var(--muted)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:8px}
+.info-card{background:rgba(12,20,34,.85);border:2px solid #52688a;border-radius:4px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.info-card h3{margin:0;font-size:13px;color:#fff3c4;display:flex;justify-content:space-between;align-items:center}
+
+/* Touch D-Pad */
+#touch{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,42px);gap:4px;justify-content:center}
+#touch button{padding:3px;font-size:18px}
+#touch .empty{visibility:hidden}
+@media(min-width:660px){#playrow{display:grid;grid-template-columns:1fr 176px;gap:12px;align-items:center}}
+
+/* Turn-based Battle Overlay */
+#battleOverlay{position:fixed;inset:0;z-index:50;padding:clamp(10px,2.5vw,24px);background:radial-gradient(ellipse at 50% 35%,#31435b 0%,#18243a 52%,#0b1220 100%);flex-direction:column;justify-content:space-between;gap:10px;overflow:auto}
+#battleOverlay.active{display:flex}
+#battleTop,#fishTop{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #8b7952;padding-bottom:8px;color:#f7df9c;letter-spacing:.1em}
+#battleStage{position:relative;width:min(100%,860px);margin:auto;flex:1;min-height:210px;max-height:420px;border:4px solid #a9a18b;box-shadow:0 0 0 4px #27354b,inset 0 0 30px #07101d;overflow:hidden;border-radius:4px}
+#battleHudBar{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:flex-end;padding:10px 14px;pointer-events:none}
+.unit-box{background:rgba(10,16,28,.72);border:1px solid rgba(244,210,122,.5);border-radius:4px;padding:6px 10px;min-width:155px;text-shadow:2px 2px #090d16}
+.unit-name{font-weight:bold;color:#fff3c4;font-size:13px}
+.unit-hp{font-size:12px;margin-top:2px}
+.fx-pop{position:absolute;z-index:6;font-weight:900;font-size:clamp(20px,3.8vw,32px);color:#fff2a8;text-shadow:2px 2px #8b271f,-1px -1px #8b271f;animation:popUp .8s ease-out forwards;pointer-events:none}
+.fx-pop.enemy-hit-hero{color:#ffb1a6;text-shadow:2px 2px #7c1824}
+.fx-pop.heal{color:#9effc1;text-shadow:2px 2px #175c34}
+@keyframes popUp{0%{opacity:0;transform:translateY(10px) scale(.7)}20%{opacity:1;transform:translateY(-4px) scale(1.15)}100%{opacity:0;transform:translateY(-44px) scale(.92)}}
+.cmd-panel{width:min(100%,860px);margin:0 auto;background:linear-gradient(135deg,#253650,#111d30);border:3px solid #9a8a66;box-shadow:0 5px 0 #080d16;padding:10px 12px;border-radius:4px}
+#battleMsg{min-height:30px;color:#fff2ce;font-size:13px;line-height:1.5;margin-bottom:8px}
+#battleCmds{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:560px){#battleCmds{grid-template-columns:repeat(2,1fr)}}
+
+/* Tension & Line Fishing Overlay */
+#fishOverlay{position:fixed;inset:0;z-index:55;padding:clamp(10px,2.5vw,24px);background:radial-gradient(ellipse at 50% 35%,#1d3557 0%,#0f1e36 58%,#070e1a 100%);flex-direction:column;justify-content:space-between;gap:10px;overflow:auto}
+#fishOverlay.active{display:flex}
+#fishStageWrap{position:relative;width:min(100%,860px);margin:auto;flex:1;min-height:220px;max-height:430px;border:4px solid #7fb4ff;box-shadow:0 0 0 4px #182942;border-radius:4px;overflow:hidden}
+.meter-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+@media(max-width:560px){.meter-row{grid-template-columns:1fr}}
+.meter-box{background:#0b1120;border:1px solid #475569;border-radius:4px;padding:7px 9px}
+.meter-top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.bar-bg{height:14px;background:#162033;border-radius:3px;overflow:hidden;border:1px solid #334155}
+.bar-fill{height:100%;width:0%;transition:width .05s linear,background .12s ease}
+.fish-actions{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+.reel-hold{padding:15px 12px;font-size:15px;font-weight:bold;background:#0369a1;border-color:#7dd3fc}
+.reel-hold.active{background:#0284c7;box-shadow:0 0 0 2px #bae6fd inset}
+.ease-line{padding:15px 12px;font-size:14px;font-weight:bold;background:#15803d;border-color:#86efac}
+.rarity-tag{padding:2px 8px;border-radius:3px;font-size:11px;font-weight:bold}
+.r1{background:#475569;color:#f8fafc}
+.r2{background:#1d4ed8;color:#dbeafe}
+.r3{background:#7e22ce;color:#f3e8ff}
+.r4{background:linear-gradient(90deg,#f59e0b,#ef4444);color:#fff}
+
+/* High-Rarity Cut-in Modal */
+#cutinModal{position:fixed;inset:0;z-index:70;background:rgba(2,6,23,.84);display:none;align-items:center;justify-content:center;padding:18px}
+#cutinModal.show{display:flex}
+.cutin-card{max-width:400px;width:100%;background:linear-gradient(160deg,#25344d,#0f172a);border:3px solid var(--gold);border-radius:8px;padding:20px;text-align:center;box-shadow:0 0 36px rgba(244,210,122,.4)}
+.cutin-card h2{margin:8px 0 6px;color:var(--gold);font-size:20px}
 </style>
 </head>
 <body>
-<div class="app">
+<div id="app">
   <header>
-    <div>
-      <h1>異界釣師アングラーズRPG</h1>
-      <div style="font-size:11px;color:var(--muted);" id="phaseLabel">拠点・ステージ選択</div>
-    </div>
-    <div class="stats-bar">
-      <span>ATK <strong id="statAtk">10</strong></span>
-      <span>DEF <strong id="statDef">5</strong></span>
-      <span>骨 <strong id="statBone">0</strong></span>
-      <span>魚 <strong id="statFish">0</strong></span>
-    </div>
+    <h1>ANGLER ODYSSEY</h1>
+    <p>ISEKAI 2D PIXEL EXPLORATION · TURN RPG &amp; TENSION FISHING</p>
   </header>
 
-  <div class="card" id="hubPanel">
-    <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
-      前世の釣りバカは巨大魚に引きずり込まれ異世界へ。魔物を払って釣り場を確保し、未知の一匹を釣り上げよう！
-    </div>
-    <div class="row" id="stageButtons"></div>
+  <section id="title" class="panel">
+    <div class="emblem">🎣 ✦ ANGLER ODYSSEY ✦ ⚔</div>
+    <p>
+      前世で釣りバカだった主人公は、最後の大物に引きずり込まれて異世界へ転生した。<br>
+      <b>草原・火山・氷山</b>の2Dドット絵フィールドを旅し、釣り場を塞ぐ魔物とは<b>ターン制バトル</b>。<br>
+      釣り場を確保したら、<b>テンション＆ラインアクション</b>でまだ見ぬ一匹を釣り上げよう！
+    </p>
+    <button class="primary" id="btnNewGame">NEW JOURNEY（最初から）</button>
+    <button id="btnContinue">CONTINUE（続きから）</button>
+    <p class="small">移動：矢印キー / WASD または画面ボタン　・　水辺や釣り場で「釣りをする」を選択！</p>
+  </section>
 
-    <div class="grid-2">
-      <div class="mini-card">
-        <strong>🍳 料理バフ（次の戦闘で有効）</strong>
-        <div id="buffStatus" style="margin-top:4px;color:#fde047;">なし</div>
-        <div class="row" style="margin-top:6px;">
-          <button onclick="cookDish('atk')" style="padding:6px 8px;font-size:12px;">魚焼き(ATK+6)</button>
-          <button onclick="cookDish('def')" style="padding:6px 8px;font-size:12px;">魚スープ(DEF+6)</button>
-        </div>
+  <section id="game" style="display:none">
+    <div id="hud" class="panel">
+      <span class="pill" id="hudHero">釣りバカ転生者 Lv.1</span>
+      <span class="sub-pill" id="hudArea">🌿 草原・清流</span>
+      <span>HP <b id="hudHp">40/40</b></span>
+      <span>ATK <b id="hudAtk">10</b></span>
+      <span>DEF <b id="hudDef">5</b></span>
+      <span>魚 <b id="hudFish">0</b></span>
+      <span>骨 <b id="hudBone">2</b></span>
+      <span class="gold">G <b id="hudGold">25</b></span>
+      <span class="buff-pill" id="hudCook" style="display:none">料理バフ</span>
+    </div>
+
+    <div id="playrow">
+      <div id="screen">
+        <canvas id="worldCanvas" class="pixel-canvas" width="640" height="448"></canvas>
+        <div id="areaBanner">🌿 草原・清流</div>
       </div>
-      <div class="mini-card">
-        <strong>🦴 魚の骨クラフト</strong>
-        <div style="margin-top:4px;color:#cbd5e1;" id="craftInfo">骨3で武器強化(ATK+4)</div>
-        <div class="row" style="margin-top:6px;">
-          <button onclick="craftWeapon()" id="craftBtn" style="padding:6px 8px;font-size:12px;">骨武器を鍛える</button>
-        </div>
+      <div id="touch">
+        <span class="empty"></span><button data-dir="up">▲</button><span class="empty"></span>
+        <button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button>
       </div>
     </div>
 
-    <div class="mini-card" style="margin-top:8px;">
-      <strong>📖 釣果・レアリティ記録</strong>
-      <div id="dexList" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;font-size:12px;"></div>
+    <div id="actions">
+      <button class="fish-btn" id="btnFishAction">🎣 釣りをする</button>
+      <button id="btnInspect">調べる</button>
+      <button id="btnBag">持ち物・魚図鑑</button>
+      <button id="btnCraft">料理＆骨工房</button>
+      <button id="btnSave">セーブ</button>
+    </div>
+
+    <div id="log" class="panel">前世の釣りバカは異世界の川辺に立った。水辺（青・溶岩・氷穴）の近くで「釣りをする」を押そう！</div>
+
+    <!-- BAG & FISH DEX MODAL -->
+    <section id="menu" class="panel">
+      <h2>🎒 持ち物・装備・釣果図鑑</h2>
+      <div id="bagContent"></div>
+      <div class="row"><button id="btnCloseBag">閉じる</button></div>
+    </section>
+
+    <!-- COOKING & BONE CRAFT MODAL -->
+    <section id="craftModal" class="panel">
+      <h2>🍳 料理バフ＆魚の骨クラフト</h2>
+      <p class="small">釣った魚でターン制バトル用の<b>料理バフ</b>を作り、魚の骨で<b>武器・防具・釣り具</b>を強化しよう！</p>
+      <div class="card-grid" id="craftCards"></div>
+      <div class="row"><button id="btnCloseCraft">工房を出る</button></div>
+    </section>
+  </section>
+</div>
+
+<!-- TURN-BASED BATTLE OVERLAY -->
+<section id="battleOverlay" aria-label="ターン制バトル">
+  <div id="battleTop">
+    <div>
+      <h2 style="margin:0;font-size:16px">⚔ 釣り場確保・ターン制バトル</h2>
+      <div class="small" id="battleSub">魔物を倒して安全な釣り場を確保しよう！</div>
+    </div>
+    <div class="small" id="battleBuffInfo"></div>
+  </div>
+  <div id="battleStage">
+    <canvas id="battleCanvas" class="pixel-canvas" width="640" height="320"></canvas>
+    <div id="battleFx"></div>
+    <div id="battleHudBar">
+      <div class="unit-box">
+        <div class="unit-name" id="bHeroName">主人公 Lv.1</div>
+        <div class="unit-hp" style="color:#9effc1">HP <span id="bHeroHp">40 / 40</span></div>
+      </div>
+      <div class="unit-box" style="text-align:right">
+        <div class="unit-name" id="bEnemyName">魔物</div>
+        <div class="unit-hp" style="color:#ffb1a6">HP <span id="bEnemyHp">20 / 20</span></div>
+      </div>
     </div>
   </div>
-
-  <div class="card" id="battlePanel" style="display:none;">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <strong id="enemyName">敵名</strong>
-      <span style="font-size:12px;color:var(--muted);" id="enemyHpText">HP</span>
-    </div>
-    <div class="bar-bg" style="margin:6px 0 10px;">
-      <div class="bar-fill" id="enemyHpBar" style="background:var(--danger);width:100%;"></div>
-    </div>
-    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
-      <span id="playerHpText">主人公 HP</span>
-      <span id="activeBuffTag" style="color:#fde047;"></span>
-    </div>
-    <div class="bar-bg" style="margin-bottom:10px;">
-      <div class="bar-fill" id="playerHpBar" style="background:var(--ok);width:100%;"></div>
-    </div>
-    <div class="row">
-      <button class="primary" onclick="playerBattleAction('attack')" style="flex:1;">⚔️ 攻撃</button>
-      <button onclick="playerBattleAction('guard')" style="flex:1;">🛡️ 防御</button>
-      <button onclick="playerBattleAction('heal')" style="flex:1;">🍖 回復</button>
+  <div class="cmd-panel">
+    <div id="battleMsg">魔物が釣り場を塞いでいる！</div>
+    <div id="battleCmds">
+      <button class="primary" id="cmdAttack">⚔ 攻撃</button>
+      <button id="cmdHeavy">💥 豪快薙ぎ</button>
+      <button id="cmdHeal">🍖 携帯食料</button>
+      <button id="cmdRun">↗ 撤退</button>
     </div>
   </div>
+</section>
 
-  <div class="card" id="fishPanel" style="display:none;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-      <strong id="fishTargetTitle">ターゲット探索中...</strong>
-      <span id="fishRarityBadge" class="badge r1">★1</span>
+<!-- TENSION & LINE FISHING OVERLAY -->
+<section id="fishOverlay" aria-label="テンション＆ラインアクション">
+  <div id="fishTop">
+    <div>
+      <h2 style="margin:0;font-size:16px" id="fishTitle">🎣 テンション＆ラインアクション</h2>
+      <div class="small" id="fishHint">長押しで巻き上げ、暴れるときは指を離すか「いなす」でテンションを下げよう！</div>
     </div>
-    <canvas id="fishCanvas" width="480" height="250"></canvas>
+    <span id="fishRarityBadge" class="rarity-tag r1">★1 コモン</span>
+  </div>
 
-    <div class="meter-wrap">
-      <div class="meter-label">
-        <span>残り距離（0mで釣り上げ！）</span>
-        <span id="distText">30.0m</span>
+  <div id="fishStageWrap">
+    <canvas id="fishCanvas" class="pixel-canvas" width="640" height="320"></canvas>
+  </div>
+
+  <div class="cmd-panel">
+    <div class="meter-row">
+      <div class="meter-box">
+        <div class="meter-top">
+          <span>残り距離（0.0mで釣り上げ！）</span>
+          <b id="distLabel">30.0m</b>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" id="distBar" style="background:#38bdf8;width:0%"></div></div>
       </div>
-      <div class="bar-bg">
-        <div class="bar-fill" id="distBar" style="background:var(--accent);width:0%;"></div>
+      <div class="meter-box">
+        <div class="meter-top">
+          <span>ラインテンション（100%で糸切れ！）</span>
+          <b id="tensionLabel">0%</b>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" id="tensionBar" style="background:#4cc480;width:0%"></div></div>
       </div>
     </div>
 
-    <div class="meter-wrap">
-      <div class="meter-label">
-        <span>ラインテンション（100%で糸切れ！）</span>
-        <span id="tensionText">0%</span>
-      </div>
-      <div class="bar-bg">
-        <div class="bar-fill" id="tensionBar" style="background:var(--ok);width:0%;"></div>
-      </div>
-    </div>
-
-    <div class="controls-fish">
-      <button class="reel-btn" id="reelBtn"
+    <div class="fish-actions">
+      <button class="reel-hold" id="btnReelHold"
         onpointerdown="setReeling(true)" onpointerup="setReeling(false)" onpointerleave="setReeling(false)" onpointercancel="setReeling(false)">
         🎣 長押し：リールを巻く
       </button>
-      <button class="ease-btn" onclick="easeLine()">
-        🌊 いなす（糸を緩める）
+      <button class="ease-line" id="btnEaseLine">
+        🌊 いなす（テンション-18）
       </button>
     </div>
   </div>
+</section>
 
-  <div class="log" id="logBox"></div>
-</div>
-
-<div class="cutin" id="cutinModal">
-  <div class="cutin-box">
-    <div id="cutinRarity" class="badge r4">★4 伝説（ヌシ級）</div>
-    <h2 id="cutinTitle">大物釣り上げ！</h2>
-    <p id="cutinDesc" style="font-size:13px;color:#e2e8f0;margin:8px 0 14px;"></p>
-    <button class="gold" onclick="closeCutin()" style="width:100%;">拠点へ持ち帰る</button>
+<!-- HIGH RARITY CUT-IN MODAL -->
+<div id="cutinModal">
+  <div class="cutin-card">
+    <span id="cutinRarity" class="rarity-tag r4">★4 伝説（ヌシ級）</span>
+    <h2 id="cutinHeading">伝説の怪魚釣り上げ！</h2>
+    <p id="cutinBody" class="small" style="color:#e2e8f0;font-size:13px;line-height:1.6"></p>
+    <button class="primary" id="btnCloseCutin" style="width:100%;margin-top:8px">やったー！旅を続ける</button>
   </div>
 </div>
 
 <script>
+const $ = id => document.getElementById(id);
+const TILE = 32, MAP_W = 36, MAP_H = 22, VIEW_W = 20, VIEW_H = 14;
+
+/* =========================================================
+   PIXEL ART SPRITE BAKER (16x16 & 24x24 & 28x28)
+   ========================================================= */
+const spriteCache = {};
+function bakeSprite(key, grid, pal, scale = 2, tokenWidth = 2) {
+  if (spriteCache[key]) return spriteCache[key];
+  const h = grid.length;
+  const w = Math.floor(grid[0].length / tokenWidth);
+  const c = document.createElement("canvas");
+  c.width = w * scale;
+  c.height = h * scale;
+  const g = c.getContext("2d");
+  g.imageSmoothingEnabled = false;
+  const empty = tokenWidth === 2 ? ".." : ".";
+  for (let y = 0; y < h; y++) {
+    const row = grid[y];
+    for (let x = 0; x < w; x++) {
+      const tok = tokenWidth === 2 ? row.slice(x * 2, x * 2 + 2) : row[x];
+      if (tok === empty || !pal[tok]) continue;
+      g.fillStyle = pal[tok];
+      g.fillRect(x * scale, y * scale, scale, scale);
+    }
+  }
+  spriteCache[key] = c;
+  return c;
+}
+
+const PAL = {
+  g0:"#3b6e42", g1:"#49834e", g2:"#5b9b59", g3:"#74b868", g4:"#2c5434",
+  f1:"#fff4b8", f2:"#f27d72", f3:"#7cc6fe",
+  d0:"#826943", d1:"#9c8154", d2:"#b89b6a", d3:"#665031",
+  s0:"#5e6875", s1:"#798594", s2:"#9aa6b5", s3:"#434b56",
+  r0:"#333f4f", r1:"#49586b", r2:"#64758a", r3:"#8697ad", r4:"#222a36",
+  t0:"#1a472a", t1:"#26633a", t2:"#368249", t3:"#51a35b",
+  w0:"#4e321e", w1:"#6e472b", w2:"#8f5f3c",
+  b0:"#184e77", b1:"#1e6091", b2:"#38bdf8", b3:"#bae6fd",
+  v0:"#7f1d1d", v1:"#b91c1c", v2:"#f97316", v3:"#fde047",
+  i0:"#1e3a8a", i1:"#2563eb", i2:"#67e8f9", i3:"#ecfeff",
+  o0:"#1c1821", o1:"#2e2736", o2:"#463b52", o3:"#665675",
+  c0:"#543018", c1:"#8c5228", c2:"#bd7438", c3:"#f4d27a", c4:"#fff6cc",
+  p0:"#243a5e", p1:"#3d6fb8", p2:"#68b5ff", p3:"#e0f2fe",
+  e0:"#5e1c24", e1:"#a83232", e2:"#f0643b", e3:"#ffe07d",
+  k0:"#14161f", h0:"#4a2e1f", h1:"#7a4f35", sk0:"#f2c598", sk1:"#cf9767",
+  cp0:"#8a2323", cp1:"#d94141", tn0:"#264b80", tn1:"#3e75bd",
+  m0:"#234f32", m1:"#36784b", m2:"#52a367", y0:"#facc15", y1:"#fef08a",
+  q0:"#4d463e", q1:"#786e62", q2:"#b8c6d8", q3:"#ffffff"
+};
+
+const TILES = {
+  grass_0:[
+    "g1g1g1g1g1g1g1g1g1g1g1g1g1g1g1g1","g1g2g1g1g1g1g1g1g1g1g1g1g0g1g1g1","g1g1g1g1g1g2g1g1g1g1g1g1g1g1g1g1","g1g1g1g0g1g1g1g1g1g1g2g3g1g1g1g1",
+    "g1g1g1g1g1g1g1g1g1g1g1g2g1g1g1g1","g1g1g1g1g1g1g1g0g1g1g1g1g1g1g1g1","g1g2g1g1g1g1g1g1g1g1g1g1g1g0g1g1","g1g1g1g1g1g1g1g1g1g1g1g1g1g1g1g1",
+    "g1g1g1g1g2g3g1g1g1g1g1g1g1g1g1g1","g1g1g1g1g1g2g1g1g1g1g0g1g1g1g1g1","g1g0g1g1g1g1g1g1g1g1g1g1g1g2g1g1","g1g1g1g1g1g1g1g1g1g1g1g1g1g1g1g1",
+    "g1g1g1g1g1g1g1g2g1g1g1g1g1g1g1g1","g1g1g1g2g1g1g1g1g1g1g1g0g1g1g1g1","g1g1g1g1g1g1g1g1g1g1g1g1g1g1g2g1","g1g1g1g1g1g0g1g1g1g1g1g1g1g1g1g1"
+  ],
+  grass_flower:[
+    "g1g1g1g1g1g1g1g1g1g1g1g1g1g1g1g1","g1g1g2g1g1g1g1g1g1g1g1g1g1g1g1g1","g1g1g1g1g1f1g1g1g1g1g1g1g1g1g1g1","g1g1g1g1f1f2f1g1g1g1g1g1g2g1g1g1",
+    "g1g1g1g1g1f1g1g1g1g1g1g1g1g1g1g1","g1g1g1g1g1g2g1g1g1g1g1g1g1g1g1g1","g1g0g1g1g1g1g1g1g1g1g3g1g1g1g1g1","g1g1g1g1g1g1g1g1g1g1g2g1g1g1g1g1",
+    "g1g1g1g1g1g1g1g1g1g1g1g1g1f3g1g1","g1g1g1g2g1g1g1g1g1g1g1g1f3f1f3g1","g1g1g1g1g1g1g1g0g1g1g1g1g1f3g1g1","g1g1g1g1g1g1g1g1g1g1g1g1g1g2g1g1",
+    "g1g1g1g1g1g2g3g1g1g1g1g1g1g1g1g1","g1g1g1g1g1g1g2g1g1g1g0g1g1g1g1g1","g1g1g0g1g1g1g1g1g1g1g1g1g1g1g1g1","g1g1g1g1g1g1g1g1g1g1g1g1g1g1g1g1"
+  ],
+  dirt:[
+    "d0d1d1d2d1d1d1d0d1d1d2d1d1d1d1d0","d1d1d2d1d1d1d1d1d1d2d1d1d1d0d1d1","d1d1d1d1d0d1d1d1d1d1d1d1d1d1d1d1","d2d1d1d1d1d1d1d2d1d1d1d0d1d1d2d1",
+    "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1","d1d0d1d1d2d1d1d1d1d1d2d1d1d1d1d1","d1d1d1d1d1d1d0d1d1d1d1d1d1d0d1d1","d1d1d2d1d1d1d1d1d1d0d1d1d1d1d1d2",
+    "d0d1d1d1d1d1d1d1d1d1d1d1d2d1d1d1","d1d1d1d0d1d1d2d1d1d1d1d1d1d1d1d1","d1d2d1d1d1d1d1d1d1d2d1d1d1d0d1d1","d1d1d1d1d1d1d1d0d1d1d1d1d1d1d1d1",
+    "d1d1d1d2d1d1d1d1d1d1d0d1d2d1d1d0","d2d1d1d1d1d0d1d1d1d1d1d1d1d1d1d1","d1d1d0d1d1d1d1d2d1d1d1d1d1d0d1d1","d1d1d1d1d2d1d1d1d1d0d1d1d1d1d2d1"
+  ],
+  rock:[
+    "....r4r4r4r4r4r4r4r4r4r4r4r4....","..r4r1r2r3r3r2r2r1r1r2r3r2r1r4..","r4r1r2r3r3r2r2r1r0r1r2r3r2r1r0r4","r4r2r3r2r2r1r1r0r0r1r2r2r1r1r0r4",
+    "r4r2r2r1r1r0r0r1r1r1r1r1r0r0r0r4","r4r1r1r1r0r0r1r2r3r2r1r0r0r1r0r4","r4r1r0r0r1r2r3r3r2r2r1r0r1r2r0r4","r4r0r0r1r2r2r2r1r1r1r0r0r1r1r0r4",
+    "r4r1r1r2r2r1r1r0r0r0r1r1r1r0r0r4","r4r2r2r1r1r0r0r1r2r2r1r0r0r1r0r4","r4r1r1r0r0r1r1r2r3r2r1r0r1r1r0r4","r4r1r0r0r1r2r2r1r1r1r0r0r0r0r0r4",
+    "r4r0r0r1r1r1r0r0r0r0r0r1r1r0r0r4","..r4r0r0r0r0r0r4r4r0r0r0r0r0r4..","....r4r4r4r4r4....r4r4r4r4r4....","................................"
+  ],
+  tree:[
+    "..........t0t0t0t0t0t0..........","......t0t0t2t3t3t2t1t0t0t0......","....t0t2t3t3t2t2t2t2t1t1t0t0....","..t0t2t3t2t2t1t1t2t3t2t1t1t0t0..",
+    "..t0t2t2t1t1t0t0t1t2t2t1t0t0t0..","t0t1t2t2t1t0t1t2t2t1t1t0t0t1t0t0","t0t2t3t2t1t1t2t3t2t1t0t0t1t2t1t0","t0t1t2t1t0t1t2t2t1t0t0t1t2t1t0t0",
+    "t0t0t1t1t0t0t1t1t0t0t1t1t1t0t0t0","..t0t0t0t0t0t0t0t0t0t0t0t0t0t0..","....t0t0t0w0w1w2w1w0t0t0t0t0....","..........w0w1w2w1w0............",
+    "..........w0w1w2w1w0............","........w0w0w1w2w1w0w0..........","......g4g4w0w0w1w0w0g4g4........","........g4g4g4g4g4g4g4.........."
+  ],
+  water_0:[
+    "b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0","b0b1b1b2b2b1b0b0b0b0b1b1b0b0b0b0","b0b0b1b2b3b2b1b0b0b0b0b0b0b0b0b0","b0b0b0b1b1b0b0b0b0b0b0b0b1b2b1b0",
+    "b0b0b0b0b0b0b0b0b0b0b0b1b2b3b2b0","b0b0b0b0b0b0b0b1b1b0b0b0b1b1b0b0","b0b1b2b1b0b0b0b0b0b0b0b0b0b0b0b0","b0b2b3b2b1b0b0b0b0b0b0b0b0b0b0b0",
+    "b0b0b1b1b0b0b0b0b0b1b2b2b1b0b0b0","b0b0b0b0b0b0b0b0b0b0b1b3b2b0b0b0","b0b0b0b0b0b0b1b1b0b0b0b1b0b0b0b0","b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0",
+    "b0b0b1b2b1b0b0b0b0b0b0b0b0b1b2b0","b0b1b2b3b2b1b0b0b0b0b0b0b1b2b3b1","b0b0b1b1b0b0b0b0b0b1b1b0b0b1b1b0","b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0"
+  ],
+  water_1:[
+    "b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0","b0b0b0b0b0b1b2b1b0b0b0b0b0b0b0b0","b0b0b0b0b1b2b3b2b1b0b0b0b1b1b0b0","b0b1b1b0b0b1b1b0b0b0b0b0b0b0b0b0",
+    "b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0","b0b0b0b1b2b1b0b0b0b0b1b2b1b0b0b0","b0b0b1b2b3b2b1b0b0b1b2b3b2b1b0b0","b0b0b0b1b1b0b0b0b0b0b1b1b0b0b0b0",
+    "b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0","b0b0b0b0b0b1b1b0b0b0b0b0b0b1b1b0","b0b1b2b2b1b0b0b0b0b0b0b0b0b0b0b0","b0b0b1b3b2b1b0b0b0b1b2b1b0b0b0b0",
+    "b0b0b0b1b0b0b0b0b1b2b3b2b1b0b0b0","b0b0b0b0b0b0b0b0b0b1b1b0b0b0b0b0","b0b0b0b0b0b1b2b1b0b0b0b0b0b0b0b0","b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0"
+  ],
+  lava_0:[
+    "v0v0v0v0v0v0v0v0v0v0v0v0v0v0v0v0","v0v1v1v2v2v1v0v0v0v0v1v1v0v0v0v0","v0v0v1v2v3v2v1v0v0v0v0v0v0v0v0v0","v0v0v0v1v1v0v0v0v0v0v0v0v1v2v1v0",
+    "v0v0v0v0v0v0v0v0v0v0v0v1v2v3v2v0","v0v0v0v0v0v0v0v1v1v0v0v0v1v1v0v0","v0v1v2v1v0v0v0v0v0v0v0v0v0v0v0v0","v0v2v3v2v1v0v0v0v0v0v0v0v0v0v0v0",
+    "v0v0v1v1v0v0v0v0v0v1v2v2v1v0v0v0","v0v0v0v0v0v0v0v0v0v0v1v3v2v0v0v0","v0v0v0v0v0v0v1v1v0v0v0v1v0v0v0v0","v0v0v0v0v0v0v0v0v0v0v0v0v0v0v0v0",
+    "v0v0v1v2v1v0v0v0v0v0v0v0v0v1v2v0","v0v1v2v3v2v1v0v0v0v0v0v0v1v2v3v1","v0v0v1v1v0v0v0v0v0v1v1v0v0v1v1v0","v0v0v0v0v0v0v0v0v0v0v0v0v0v0v0v0"
+  ],
+  lava_1:[
+    "v0v0v0v0v0v0v0v0v0v0v0v0v0v0v0v0","v0v0v0v0v0v1v2v1v0v0v0v0v0v0v0v0","v0v0v0v0v1v2v3v2v1v0v0v0v1v1v0v0","v0v1v1v0v0v1v1v0v0v0v0v0v0v0v0v0",
+    "v0v0v0v0v0v0v0v0v0v0v0v0v0v0v0v0","v0v0v0v1v2v1v0v0v0v0v1v2v1v0v0v0","v0v0v1v2v3v2v1v0v0v1v2v3v2v1v0v0","v0v0v0v1v1v0v0v0v0v0v1v1v0v0v0v0",
+    "v0v0v0v0v0v0v0v0v0v0v0v0v0v0v0v0","v0v0v0v0v0v1v1v0v0v0v0v0v0v1v1v0","v0v1v2v2v1v0v0v0v0v0v0v0v0v0v0v0","v0v0v1v3v2v1v0v0v0v1v2v1v0v0v0v0",
+    "v0v0v0v1v0v0v0v0v1v2v3v2v1v0v0v0","v0v0v0v0v0v0v0v0v0v1v1v0v0v0v0v0","v0v0v0v0v0v1v2v1v0v0v0v0v0v0v0v0","v0v0v0v0v0v0v0v0v0v0v0v0v0v0v0v0"
+  ],
+  ice_0:[
+    "i0i0i0i0i0i0i0i0i0i0i0i0i0i0i0i0","i0i1i1i2i2i1i0i0i0i0i1i1i0i0i0i0","i0i0i1i2i3i2i1i0i0i0i0i0i0i0i0i0","i0i0i0i1i1i0i0i0i0i0i0i0i1i2i1i0",
+    "i0i0i0i0i0i0i0i0i0i0i0i1i2i3i2i0","i0i0i0i0i0i0i0i1i1i0i0i0i1i1i0i0","i0i1i2i1i0i0i0i0i0i0i0i0i0i0i0i0","i0i2i3i2i1i0i0i0i0i0i0i0i0i0i0i0",
+    "i0i0i1i1i0i0i0i0i0i1i2i2i1i0i0i0","i0i0i0i0i0i0i0i0i0i0i1i3i2i0i0i0","i0i0i0i0i0i0i1i1i0i0i0i1i0i0i0i0","i0i0i0i0i0i0i0i0i0i0i0i0i0i0i0i0",
+    "i0i0i1i2i1i0i0i0i0i0i0i0i0i1i2i0","i0i1i2i3i2i1i0i0i0i0i0i0i1i2i3i1","i0i0i1i1i0i0i0i0i0i1i1i0i0i1i1i0","i0i0i0i0i0i0i0i0i0i0i0i0i0i0i0i0"
+  ],
+  ice_1:[
+    "i0i0i0i0i0i0i0i0i0i0i0i0i0i0i0i0","i0i0i0i0i0i1i2i1i0i0i0i0i0i0i0i0","i0i0i0i0i1i2i3i2i1i0i0i0i1i1i0i0","i0i1i1i0i0i1i1i0i0i0i0i0i0i0i0i0",
+    "i0i0i0i0i0i0i0i0i0i0i0i0i0i0i0i0","i0i0i0i1i2i1i0i0i0i0i1i2i1i0i0i0","i0i0i1i2i3i2i1i0i0i1i2i3i2i1i0i0","i0i0i0i1i1i0i0i0i0i0i1i1i0i0i0i0",
+    "i0i0i0i0i0i0i0i0i0i0i0i0i0i0i0i0","i0i0i0i0i0i1i1i0i0i0i0i0i0i1i1i0","i0i1i2i2i1i0i0i0i0i0i0i0i0i0i0i0","i0i0i1i3i2i1i0i0i0i1i2i1i0i0i0i0",
+    "i0i0i0i1i0i0i0i0i0i1i2i3i2i1i0i0","i0i0i0i0i0i0i0i0i0i0i1i1i0i0i0i0","i0i0i0i0i0i1i2i1i0i0i0i0i0i0i0i0","i0i0i0i0i0i0i0i0i0i0i0i0i0i0i0i0"
+  ],
+  bridge:[
+    "b0b0w0w0w0w0w0w0w0w0w0w0w0w0b0b0","b1b0w2w2w2w2w2w2w2w2w2w2w2w2b0b1","b0b0w1w1w1w1w1w1w1w1w1w1w1w1b0b0","b0b0w0w0w0w0w0w0w0w0w0w0w0w0b0b0",
+    "b0b0w2w2w2w2w2w2w2w2w2w2w2w2b0b0","b0b1w1w1w1w1w1w1w1w1w1w1w1w1b1b0","b0b0w0w0w0w0w0w0w0w0w0w0w0w0b0b0","b0b0w2w2w2w2w2w2w2w2w2w2w2w2b0b0",
+    "b0b0w1w1w1w1w1w1w1w1w1w1w1w1b0b0","b1b0w0w0w0w0w0w0w0w0w0w0w0w0b0b1","b0b0w2w2w2w2w2w2w2w2w2w2w2w2b0b0","b0b0w1w1w1w1w1w1w1w1w1w1w1w1b0b0",
+    "b0b0w0w0w0w0w0w0w0w0w0w0w0w0b0b0","b0b1w2w2w2w2w2w2w2w2w2w2w2w2b1b0","b0b0w1w1w1w1w1w1w1w1w1w1w1w1b0b0","b0b0w0w0w0w0w0w0w0w0w0w0w0w0b0b0"
+  ],
+  chest_closed:[
+    "................................","................................","....c0c0c0c0c0c0c0c0c0c0c0c0....","..c0c2c2c2c2c2c2c2c2c2c2c2c2c0..",
+    "c0c2c3c2c2c2c2c3c3c2c2c2c2c3c2c0","c0c1c1c1c1c1c3c3c3c3c1c1c1c1c1c0","c0c0c0c0c0c0c4c4c4c4c0c0c0c0c0c0","c0c1c1c1c1c1c3c3c3c3c1c1c1c1c1c0",
+    "c0c1c1c1c1c1c1c1c1c1c1c1c1c1c1c0","c0c1c1c1c1c1c1c1c1c1c1c1c1c1c1c0","c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0","..r4r4r4r4r4r4r4r4r4r4r4r4r4r4..",
+    "................................","................................","................................","................................"
+  ],
+  chest_open:[
+    "................................","....c0c0c0c0c0c0c0c0c0c0c0c0....","..c0c1c1c1c1c1c1c1c1c1c1c1c1c0..","..c0c0c0c0c0c0c0c0c0c0c0c0c0c0..",
+    "................................","c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0","c0r4r4r4r4r4r4r4r4r4r4r4r4r4r4c0","c0r4r4r4r4r4r4r4r4r4r4r4r4r4r4c0",
+    "c0c1c1c1c1c1c3c3c3c3c1c1c1c1c1c0","c0c1c1c1c1c1c1c1c1c1c1c1c1c1c1c0","c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0","..r4r4r4r4r4r4r4r4r4r4r4r4r4r4..",
+    "................................","................................","................................","................................"
+  ],
+  signpost:[
+    "................................","................................","....w0w0w0w0w0w0w0w0w0w0w0w0....","..w0w2w2w2w2w2w2w2w2w2w2w2w2w0..",
+    "..w0w2c3c3c3c3c3c3w2w2w2w2w2w0..","..w0w2w1w1w1w1w1w1w1w1w1w1w2w0..","..w0w2c3c3c3c3w1w1c3c3c3w1w2w0..","..w0w1w1w1w1w1w1w1w1w1w1w1w1w0..",
+    "....w0w0w0w0w0w0w0w0w0w0w0w0....","............w0w1w1w0............","............w0w1w1w0............","............w0w1w1w0............",
+    "..........w0w0w1w1w0w0..........","........g4g4g4g4g4g4g4g4........","................................","................................"
+  ],
+  portal_0:[
+    "....s3s2s2s2s2s2s2s2s2s2s2s3....","..s3s2s1p0p0p0p0p0p0p0p0s1s2s3..","s3s2p0p1p2p2p3p3p3p3p2p2p1p0s2s3","s2s1p1p2p3p3p3p2p2p3p3p3p2p1s1s2",
+    "s2p0p2p3p3p2p2p3p3p2p2p3p3p2p0s2","s2p0p1p3p2p3p3p3p3p3p3p2p3p1p0s2","s2p0p2p3p3p2p2p3p3p2p2p3p3p2p0s2","s2s1p1p2p3p3p3p2p2p3p3p3p2p1s1s2",
+    "s3s2p0p1p2p2p3p3p3p3p2p2p1p0s2s3","..s3s2s1p0p0p0p0p0p0p0p0s1s2s3..","....s3s2s2s2s2s2s2s2s2s2s2s3....","........s3s1s1s1s1s1s1s3........",
+    "........s3s2s2s2s2s2s2s3........","......s3s1s1s1s1s1s1s1s1s3......","................................","................................"
+  ],
+  portal_1:[
+    "....s3s2s2s2s2s2s2s2s2s2s2s3....","..s3s2s1p0p0p0p0p0p0p0p0s1s2s3..","s3s2p0p2p3p3p2p2p2p2p3p3p2p0s2s3","s2s1p2p3p2p2p3p3p3p3p2p2p3p2s1s2",
+    "s2p0p3p2p3p3p3p2p2p3p3p3p2p3p0s2","s2p0p2p3p3p2p3p3p3p3p2p3p3p2p0s2","s2p0p3p2p3p3p3p2p2p3p3p3p2p3p0s2","s2s1p2p3p2p2p3p3p3p3p2p2p3p2s1s2",
+    "s3s2p0p2p3p3p2p2p2p2p3p3p2p0s2s3","..s3s2s1p0p0p0p0p0p0p0p0s1s2s3..","....s3s2s2s2s2s2s2s2s2s2s2s3....","........s3s1s1s1s1s1s1s3........",
+    "........s3s2s2s2s2s2s2s3........","......s3s1s1s1s1s1s1s1s1s3......","................................","................................"
+  ]
+};
+
+const HERO_SPRITE = {
+  down_0:[
+    ".....k0k0k0k0k0k0.....","....h1h1h1h1h1h1h1h1....","...h1h0h0h0h0h0h0h1...","...h1sk0sk0sk0sk0sk0h1...","...h1sk0k0sk0sk0k0sk0h1...",
+    "....sk0sk0sk0sk0sk0....","...cp0cp1cp1cp1cp1cp0...","..tn1tn1tn1c3c3tn1tn1cp0..",".b2tn1tn1tn1tn1tn1tn1cp1q3.",".sk0tn1tn1tn1tn1tn1sk0cp1q3.",
+    ".sk0tn1tn1tn1tn1tn1sk0cp1q3.","..k0k0w0w0w0w0w0w0k0k0..","....w0w0....w0w0....","....h1h1k0..k0h1h1....","...h1h1h1k0k0h1h1h1...","....k0k0......k0k0...."
+  ],
+  down_1:[
+    ".....k0k0k0k0k0k0.....","....h1h1h1h1h1h1h1h1....","...h1h0h0h0h0h0h0h1...","...h1sk0sk0sk0sk0sk0h1...","...h1sk0k0sk0sk0k0sk0h1...",
+    "....sk0sk0sk0sk0sk0....","...cp0cp1cp1cp1cp1cp0...","..tn1tn1tn1c3c3tn1tn1cp0..",".b2tn1tn1tn1tn1tn1tn1cp1q3.",".sk0tn1tn1tn1tn1tn1sk0cp1q3.",
+    ".sk0tn1tn1tn1tn1tn1sk0cp1q3.","..k0k0w0w0w0w0w0w0k0k0..","....w0w0....w0w0....","...h1h1k0....k0h1h1...","....k0k0......h1h1h1..","................k0k0.."
+  ],
+  up_0:[
+    ".....k0k0k0k0k0k0.....","....h1h1h1h1h1h1h1h1....","...h1h1h1h1h1h1h1h1...","...h1h0h0h0h0h0h0h1...","...h1h0h0h0h0h0h0h1...",
+    "....h0h0h0h0h0h0....","...cp0cp1cp1cp1cp1cp0...","..cp0cp1cp1cp1cp1cp1cp0..",".b2cp0cp1cp1cp1cp1cp1q3.",".sk0cp0cp1cp1cp1cp1sk0q3.",
+    ".sk0tn1tn1tn1tn1tn1sk0q3.","..k0k0w0w0w0w0w0w0k0k0..","....w0w0....w0w0....","....h1h1k0..k0h1h1....","...h1h1h1k0k0h1h1h1...","....k0k0......k0k0...."
+  ],
+  up_1:[
+    ".....k0k0k0k0k0k0.....","....h1h1h1h1h1h1h1h1....","...h1h1h1h1h1h1h1h1...","...h1h0h0h0h0h0h0h1...","...h1h0h0h0h0h0h0h1...",
+    "....h0h0h0h0h0h0....","...cp0cp1cp1cp1cp1cp0...","..cp0cp1cp1cp1cp1cp1cp0..",".b2cp0cp1cp1cp1cp1cp1q3.",".sk0cp0cp1cp1cp1cp1sk0q3.",
+    ".sk0tn1tn1tn1tn1tn1sk0q3.","..k0k0w0w0w0w0w0w0k0k0..","....w0w0....w0w0....","...h1h1k0....k0h1h1...","....k0k0......h1h1h1..","................k0k0.."
+  ],
+  left_0:[
+    ".....k0k0k0k0k0k0.....","....h1h1h1h1h1h1h1h1....","...h1h0h0h0h0h0h0h1...","...h1sk0sk0sk0sk0sk0h1...","...h1k0sk0sk0sk0sk0h1...",
+    "....sk0sk0sk0sk0sk0....","....cp0cp1cp1cp1cp0....","...cp0tn1tn1tn1tn1cp1..","..q3cp0tn1tn1tn1tn1cp1..","..q3sk0tn1w0w0tn1sk0..","..q3w0tn1tn1tn1tn1w0k0..",
+    "....w0w0w0w0w0w0....","....w0w0....w0w0....","...h1h1k0..k0h1h1....","..h1h1h1k0..k0k0....","...k0k0............."
+  ],
+  left_1:[
+    ".....k0k0k0k0k0k0.....","....h1h1h1h1h1h1h1h1....","...h1h0h0h0h0h0h0h1...","...h1sk0sk0sk0sk0sk0h1...","...h1k0sk0sk0sk0sk0h1...",
+    "....sk0sk0sk0sk0sk0....","....cp0cp1cp1cp1cp0....","...cp0tn1tn1tn1tn1cp1..","..q3cp0tn1tn1tn1tn1cp1..","..q3sk0tn1w0w0tn1sk0..","..q3w0tn1tn1tn1tn1w0k0..",
+    ".....w0w0w0w0.....","....h1h1k0h1h1k0....","....h1h1h1k0k0......",".....k0k0...........","...................."
+  ],
+  right_0:[
+    ".....k0k0k0k0k0k0.....","....h1h1h1h1h1h1h1h1....","...h1h0h0h0h0h0h0h1...","...h1sk0sk0sk0sk0sk0h1...","...h1sk0sk0sk0sk0k0h1...",
+    "....sk0sk0sk0sk0sk0....","....cp0cp1cp1cp1cp0....","...cp1tn1tn1tn1tn1cp0..","...cp1tn1tn1tn1tn1cp0q3.","...sk0tn1w0w0tn1sk0q3.","...k0w0tn1tn1tn1w0q3..",
+    "....w0w0w0w0w0w0....","....w0w0....w0w0....","...h1h1k0..k0h1h1....","...k0k0....k0h1h1h1..",".............k0k0..."
+  ],
+  right_1:[
+    ".....k0k0k0k0k0k0.....","....h1h1h1h1h1h1h1h1....","...h1h0h0h0h0h0h0h1...","...h1sk0sk0sk0sk0sk0h1...","...h1sk0sk0sk0sk0k0h1...",
+    "....sk0sk0sk0sk0sk0....","....cp0cp1cp1cp1cp0....","...cp1tn1tn1tn1tn1cp0..","...cp1tn1tn1tn1tn1cp0q3.","...sk0tn1w0w0tn1sk0q3.","...k0w0tn1tn1tn1w0q3..",
+    ".....w0w0w0w0.....","....k0h1h1k0h1h1....","......k0k0h1h1h1....","...........k0k0.....","...................."
+  ]
+};
+
+const ENEMY_SPRITES = {
+  slime:[
+    "............................","..........k0k0k0k0..........","........k0k0b2b2b2b2k0k0......","......k0b2b2b3b3b2b2b2b2k0....",
+    "....k0b2b3b2b2b2b2b2b2b2b2k0..","...k0b2b2b2b2b2b2b2b2b2b2b2k0.","..k0b2b2k0k0b2b2b2b2k0k0b2b2k0","..k0b2b2k0b3k0b2b2b2k0b3k0b2b2k0",
+    "..k0b2b2k0k0b2b2b2b2k0k0b2b2k0",".k0b2b2b2b2b2b2b2b2b2b2b2b2b2k0",".k0b1b2b2b2b2b2b2b2b2b2b2b2b1k0","k0b1b1b2b2b2b2b2b2b2b2b2b2b1b1k0",
+    ".k0b0b1b1b2b2b2b2b2b2b2b1b1b0k0","..k0k0k0k0k0k0k0k0k0k0k0k0k0k0.."
+  ],
+  goblin:[
+    ".........k0k0k0k0k0.........","..k0k0..k0m1m1m2m2m1m1k0..k0k0",".k0m1k0k0m1m2m1m1m1m2m1k0k0m1k0","..k0m1m1m1m1k0cp1k0m1m1m1m1k0..",
+    "....k0m1m1m1m1m1m1m1m1m1m1k0..",".....k0m1m1k0k0m1m1k0k0m1m1k0..","....k0k0m1m1k0q3k0m1m1m1k0k0..","...w0w0m1m1m1m1m1m1m1m1m1w0w0..",
+    "..w0w0w0m1m1w0w0w0m1m1w0w0w0..","..w0w0k0m1m1m1c3c3m1m1m1k0w0w0","..w0w0.k0m1m1m1m1m1m1m1k0.w0w0","...k0..k0m1k0......k0m1k0..k0...",
+    ".......k0h1k0......k0h1k0.....",".......k0k0..........k0k0....."
+  ],
+  magma_beast:[
+    "......k0k0..........k0k0......","....k0v2v3k0......k0v3v2k0....","...k0v2v1v2v2k0k0k0v2v2v1v2k0.","..k0v2v1v1v2v2v2v2v2v2v1v1v2k0",
+    "..k0v2v2k0v3v2v2v2v2v3v2k0v2v2k0",".k0v1v2v2k0k0v2v2v2v2k0k0v2v2v1k0",".k0v1v2v2v2v2v2v2v2v2v2v2v2v1k0","..k0v0v1v2v2v2v2v2v2v2v2v2v1v0k0",
+    "...k0v0v1v1v2v2v2v2v2v2v1v1v0k0","....k0v0v1v1v1v1v1v1v1v1v1v0k0","....k0v0k0..k0v0v1v0k0..k0v0k0","...k0v0k0....k0v0k0....k0v0k0.","...k0k0........k0k0......k0k0."
+  ],
+  ice_beast:[
+    ".......k0k0k0k0k0k0k0k0.......",".....k0i2i2i3i3i3i3i2i2i0.....","....k0i2i2i2i2i2i2i2i2i2i2k0....","...k0i1i2i2k0i3i2i3k0i2i2i1k0...",
+    "..k0i1i2i2i2i2i2i2i2i2i2i2i2i1k0","..k0i1i2i2i2k0k0k0k0k0i2i2i2i1k0","...k0i0i1i2i2i2i2i2i2i2i2i1i0k0","....k0i0i1i1i2i2i2i2i2i2i1i1i0k0",
+    "....k0i0i1i1i1i1i1i1i1i1i1i0k0","...k0i0k0..k0i0i1i0k0..k0i0k0..","..k0i0k0....k0i0k0....k0i0k0..","..k0k0........k0k0......k0k0.."
+  ]
+};
+
+const FISH_SPRITES = {
+  r1:[
+    "..........k0k0..........","........k0b2b3k0........","......k0b2b2b2b2k0......","....k0b1b2b2b2b2b3k0....",
+    "..k0b1b2b2k0b2b2b2b2k0..","k0b2b1b2b2b2b2b2b2b3b2k0k0","k0b2b2b2b2b2b2b2b2b2b2b2b2k0","k0b2b1b2b2b2b2b2b2b3b2k0k0",
+    "..k0b1b2b2b2b2b2b2b2b2k0..","....k0b1b1b2b2b2b2b3k0....","......k0b1b1b2b2b2k0......","........k0b1b1k0........","..........k0k0.........."
+  ],
+  r2:[
+    "..........k0k0..........","........k0p2p3k0........","......k0p2p2p3p2k0......","....k0p1p2p2p3p2p3k0....",
+    "..k0p1p2p2k0p2p3p2p2k0..","k0p2p1p2p2p2p2p3p2p3p2k0k0","k0p2p2p3p2p2p2p3p2p2p2p2p2k0","k0p2p1p2p2p2p2p3p2p3p2k0k0",
+    "..k0p1p2p2p2p2p3p2p2k0..","....k0p1p1p2p2p2p2p3k0....","......k0p1p1p2p2p2k0......","........k0p1p1k0........","..........k0k0.........."
+  ],
+  r3:[
+    "..........k0k0..........","........k0cp1y0k0.......","......k0cp1y0y0cp1k0....","....k0cp0cp1y0y0cp1y0k0..",
+    "..k0cp0cp1k0cp1y0cp1y0k0","k0y0cp0cp1cp1cp1y0cp1y0k0k0","k0y0y0cp1cp1y0y0cp1cp1y0y0y0k0","k0y0cp0cp1cp1cp1y0cp1y0k0k0",
+    "..k0cp0cp1k0cp1y0cp1y0k0","....k0cp0cp0cp1y0cp1y0k0..","......k0cp0cp0cp1y0k0....","........k0cp0y0k0.......","..........k0k0.........."
+  ],
+  r4:[
+    "........k0k0....k0k0....","......k0y0y1k0k0y1y0k0..","....k0y0y1y1y0y0y1y1y0k0","..k0y0y1y1y1y0y1y1y1y1y0k0",
+    "k0y0y1y1k0y1y1y1y1k0y1y0k0k0","k0y1y0y1y1y1y1y1y1y1y1y0y1k0k0","k0y1y1y1y1y1y1y1y1y1y1y1y1y1k0","k0y1y0y1y1y1y1y1y1y1y1y0y1k0k0",
+    "k0y0y1y1k0y1y1y1y1k0y1y0k0k0","..k0y0y1y1y1y0y1y1y1y1y0k0","....k0y0y1y1y0y0y1y1y0k0","......k0y0y1k0k0y1y0k0..","........k0k0....k0k0...."
+  ]
+};
+
+/* =========================================================
+   STAGES (GRASSLAND / VOLCANO / GLACIER) & FISH CATALOG
+   ========================================================= */
 const STAGES = {
-  grassland: {
-    id: "grassland",
-    name: "🌿 草原・清流",
-    sub: "序盤／草精霊＆虹鱗マス系",
-    bgTop: "#0ea5e9",
-    bgWater: "#0284c7",
-    enemy: { name: "沼沢スライム", maxHp: 45, atk: 7 },
-    fishes: [
-      { name: "グラスパイク", rarity: 1, label: "★1 コモン", dist: 24, pull: 16, thrashRate: 0.015 },
-      { name: "虹鱗マス", rarity: 2, label: "★2 レア", dist: 30, pull: 22, thrashRate: 0.024 },
-      { name: "翠嵐の大鯉", rarity: 4, label: "★4 伝説", dist: 42, pull: 32, thrashRate: 0.036 }
+  grassland:{
+    id:"grassland", name:"🌿 草原・清流", en:"GRASSLAND RIVER",
+    ground:"grass_0", groundAlt:"grass_flower", wall:"tree", path:"dirt", water:"water",
+    waterLabel:"清流・川辺", waterHint:"澄んだ川辺で魚影が揺れている！",
+    enemy:{name:"沼沢スライム", sprite:"slime", hp:22, atk:5, exp:12, gold:10, bone:1},
+    fishes:[
+      {name:"グラスパイク", rarity:1, label:"★1 コモン", dist:22, pull:15, thrash:0.015, desc:"草葉の影に潜む俊敏な小魚。"},
+      {name:"虹鱗マス", rarity:2, label:"★2 レア", dist:28, pull:21, thrash:0.023, desc:"陽光を受けて七色に光る美しいマス。"},
+      {name:"翠嵐の大鯉", rarity:4, label:"★4 伝説", dist:40, pull:31, thrash:0.036, desc:"草原の風を宿す伝説の巨大鯉。"}
     ]
   },
-  volcano: {
-    id: "volcano",
-    name: "🌋 火山・溶岩湖",
-    sub: "中盤／火精霊＆溶岩竜系",
-    bgTop: "#450a0a",
-    bgWater: "#ea580c",
-    enemy: { name: "マグマガーゴイル", maxHp: 75, atk: 12 },
-    fishes: [
-      { name: "黒曜オコゼ", rarity: 1, label: "★1 コモン", dist: 28, pull: 20, thrashRate: 0.02 },
-      { name: "マグマアロワナ", rarity: 3, label: "★3 エピック", dist: 38, pull: 29, thrashRate: 0.03 },
-      { name: "紅蓮の溶岩竜", rarity: 4, label: "★4 伝説", dist: 48, pull: 37, thrashRate: 0.042 }
+  volcano:{
+    id:"volcano", name:"🌋 火山・溶岩湖", en:"VOLCANO LAVA LAKE",
+    ground:"rock", groundAlt:"dirt", wall:"rock", path:"dirt", water:"lava",
+    waterLabel:"溶岩の火口湖", waterHint:"煮えたぎる溶岩の渦に灼熱の魚影が見える！",
+    enemy:{name:"マグマ獣", sprite:"magma_beast", hp:36, atk:9, exp:22, gold:18, bone:2},
+    fishes:[
+      {name:"黒曜オコゼ", rarity:1, label:"★1 コモン", dist:26, pull:19, thrash:0.020, desc:"溶岩の熱に耐える硬質なオコゼ。"},
+      {name:"マグマアロワナ", rarity:3, label:"★3 エピック", dist:36, pull:28, thrash:0.030, desc:"炎のヒレをたなびかせる猛魚。"},
+      {name:"紅蓮の溶岩竜", rarity:4, label:"★4 伝説", dist:46, pull:36, thrash:0.042, desc:"火山のマグマを統べる紅蓮のヌシ。"}
     ]
   },
-  glacier: {
-    id: "glacier",
-    name: "❄️ 氷山・極寒湖",
-    sub: "高難度／氷魔獣＆白鯨系",
-    bgTop: "#1e3a8a",
-    bgWater: "#06b6d4",
-    enemy: { name: "吹雪フェンリル", maxHp: 105, atk: 16 },
-    fishes: [
-      { name: "クリスタルサーモン", rarity: 2, label: "★2 レア", dist: 34, pull: 26, thrashRate: 0.026 },
-      { name: "吹雪エイ", rarity: 3, label: "★3 エピック", dist: 42, pull: 33, thrashRate: 0.034 },
-      { name: "絶対零度の白鯨", rarity: 4, label: "★4 伝説", dist: 54, pull: 42, thrashRate: 0.045 }
+  glacier:{
+    id:"glacier", name:"❄️ 氷山・極寒湖", en:"GLACIAL ICE LAKE",
+    ground:"ice", groundAlt:"ice", wall:"rock", path:"dirt", water:"ice",
+    waterLabel:"氷山の氷穴・極寒湖", waterHint:"透き通る氷の下で冷たく光る魚影が泳ぐ！",
+    enemy:{name:"吹雪の氷獣", sprite:"ice_beast", hp:48, atk:12, exp:32, gold:26, bone:3},
+    fishes:[
+      {name:"クリスタルサーモン", rarity:2, label:"★2 レア", dist:32, pull:25, thrash:0.026, desc:"氷晶のように透き通る極寒の鮭。"},
+      {name:"吹雪エイ", rarity:3, label:"★3 エピック", dist:40, pull:32, thrash:0.034, desc:"冷気を纏って滑走する大きなエイ。"},
+      {name:"絶対零度の白鯨", rarity:4, label:"★4 伝説", dist:52, pull:40, thrash:0.045, desc:"極寒の海を司る伝説の白き巨魚。"}
     ]
   }
 };
 
-const state = {
-  baseAtk: 10,
-  baseDef: 5,
-  bones: 2,
-  fishCount: 0,
-  potions: 2,
-  buff: null, // 'atk' | 'def' | null
-  caught: {},
-  currentStage: null,
-  enemy: null,
-  playerHp: 80,
-  playerMaxHp: 80,
-  guarding: false,
-  fish: null,
-  distance: 30,
-  tension: 0,
-  reeling: false,
-  thrashing: false,
-  thrashTimer: 0,
-  animId: null,
-  lastTime: 0
-};
-
-function log(msg) {
-  const box = document.getElementById("logBox");
-  const div = document.createElement("div");
-  div.textContent = "• " + msg;
-  box.appendChild(div);
-  box.scrollTop = box.scrollHeight;
+/* =========================================================
+   GAME STATE
+   ========================================================= */
+function defaultState(){
+  return {
+    stageId:"grassland",
+    x:4, y:4, dir:"down", stepFrame:0,
+    level:1, exp:0,
+    hp:40, maxHp:40,
+    baseAtk:8, baseDef:4,
+    weaponAtk:3, armorDef:1, rodBonus:0,
+    fishCount:0, bones:2, gold:25, food:2,
+    cookBuff:null, // "atk" | "def" | null
+    dex:{}, // fishName -> {rarity, count, bestLen}
+    stepCount:0
+  };
 }
 
-function getEffectiveAtk() {
-  return state.baseAtk + (state.buff === "atk" ? 6 : 0);
-}
-function getEffectiveDef() {
-  return state.baseDef + (state.buff === "def" ? 6 : 0);
-}
+let st = defaultState();
+let stageMaps = {};
+let animTick = 0, bannerTimer = null;
+let battleState = null;
+let fishState = null;
+let fishAnimId = null, fishLastTime = 0;
 
-function renderHub() {
-  document.getElementById("phaseLabel").textContent = "拠点・ステージ選択";
-  document.getElementById("hubPanel").style.display = "block";
-  document.getElementById("battlePanel").style.display = "none";
-  document.getElementById("fishPanel").style.display = "none";
+function getStage(){ return STAGES[st.stageId] || STAGES.grassland; }
+function getAtk(){ return st.baseAtk + st.weaponAtk + (st.cookBuff === "atk" ? 6 : 0); }
+function getDef(){ return st.baseDef + st.armorDef + (st.cookBuff === "def" ? 6 : 0); }
 
-  document.getElementById("statAtk").textContent = getEffectiveAtk();
-  document.getElementById("statDef").textContent = getEffectiveDef();
-  document.getElementById("statBone").textContent = state.bones;
-  document.getElementById("statFish").textContent = state.fishCount;
+function buildStageMap(stageId){
+  const m = Array.from({length:MAP_H}, (_,y) => Array.from({length:MAP_W}, (_,x) => {
+    if(x===0||y===0||x===MAP_W-1||y===MAP_H-1) return 1;
+    const h = (x*31 + y*17 + x*y*5 + stageId.length*13) % 89;
+    if(h===0 || h===9 || h===19) return 1;
+    return 0;
+  }));
 
-  document.getElementById("buffStatus").textContent =
-    state.buff === "atk" ? "魚焼き（ATK+6）発動予定" :
-    state.buff === "def" ? "魚スープ（DEF+6）発動予定" : "なし";
+  // Carve winding path and fishing pond/lake/hole
+  for(let x=2;x<=18;x++) m[4][x] = 2;
+  for(let y=4;y<=15;y++) m[y][18] = 2;
+  for(let x=18;x<=30;x++) m[15][x] = 2;
 
-  document.getElementById("craftBtn").disabled = state.bones < 3;
-
-  const btnWrap = document.getElementById("stageButtons");
-  btnWrap.innerHTML = "";
-  Object.values(STAGES).forEach(st => {
-    const b = document.createElement("button");
-    b.className = "stage-btn primary";
-    b.innerHTML = `${st.name}<small>${st.sub}</small>`;
-    b.onclick = () => startStage(st.id);
-    btnWrap.appendChild(b);
-  });
-
-  const dex = document.getElementById("dexList");
-  dex.innerHTML = "";
-  const keys = Object.keys(state.caught);
-  if (keys.length === 0) {
-    dex.textContent = "まだ釣果がありません。まずはステージへ！";
-  } else {
-    keys.forEach(k => {
-      const span = document.createElement("span");
-      span.className = "badge r" + state.caught[k].rarity;
-      span.textContent = `${k} ×${state.caught[k].count}`;
-      dex.appendChild(span);
-    });
+  // Fishing water body (code 3 = fishable water/magma/ice hole)
+  for(let y=6;y<=12;y++){
+    for(let x=9;x<=15;x++){
+      m[y][x] = 3;
+    }
   }
-}
+  // Wooden pier / bank stones next to water
+  m[6][16] = 4; m[7][16] = 4; m[8][16] = 4;
+  m[13][11] = 4; m[13][12] = 4;
 
-function cookDish(type) {
-  if (state.fishCount <= 0) {
-    log("料理に使う魚が足りません！まずは釣りに行きましょう。");
-    return;
+  // Stage transition portals (code 5 = next stage, code 6 = prev stage)
+  if(stageId==="grassland"){
+    m[15][32] = 5; // -> volcano
+    m[3][6] = 8;  // signpost
+    m[3][14] = 6; // chest
+  }else if(stageId==="volcano"){
+    m[4][2] = 6;  // -> grassland
+    m[15][32] = 5; // -> glacier
+    m[3][17] = 6; // chest
+  }else if(stageId==="glacier"){
+    m[4][2] = 6;  // -> volcano
+    m[3][17] = 6; // chest
   }
-  state.fishCount -= 1;
-  state.buff = type;
-  log(type === "atk"
-    ? "香ばしい『魚焼き』を仕込んだ！次の戦闘でATK+6！"
-    : "温かい『魚スープ』を仕込んだ！次の戦闘でDEF+6！");
-  renderHub();
+
+  m[4][4] = 2;
+  return { map:m, openedChests:{} };
 }
 
-function craftWeapon() {
-  if (state.bones < 3) return;
-  state.bones -= 3;
-  state.baseAtk += 4;
-  log("魚の骨を削り出して武器を強化！基礎ATKが+4上がった！");
-  renderHub();
+function getStageMap(stageId){
+  if(!stageMaps[stageId]) stageMaps[stageId] = buildStageMap(stageId);
+  return stageMaps[stageId];
 }
 
-function startStage(stageId) {
-  const st = STAGES[stageId];
-  state.currentStage = st;
-  state.enemy = { ...st.enemy, hp: st.enemy.maxHp };
-  state.playerMaxHp = 80 + (state.baseAtk - 10);
-  state.playerHp = state.playerMaxHp;
-  state.guarding = false;
-
-  document.getElementById("phaseLabel").textContent = `${st.name} ／ 釣り場確保バトル`;
-  document.getElementById("hubPanel").style.display = "none";
-  document.getElementById("battlePanel").style.display = "block";
-  document.getElementById("fishPanel").style.display = "none";
-
-  log(`${st.name} に到着！釣り場の番人「${state.enemy.name}」が立ちはだかる！`);
-  updateBattleUI();
+function showBanner(text){
+  const el = $("areaBanner");
+  el.textContent = text;
+  el.classList.add("show");
+  if(bannerTimer) clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(()=>el.classList.remove("show"), 2000);
 }
 
-function updateBattleUI() {
-  document.getElementById("enemyName").textContent = state.enemy.name;
-  document.getElementById("enemyHpText").textContent = `HP ${Math.max(0, state.enemy.hp)} / ${state.enemy.maxHp}`;
-  document.getElementById("enemyHpBar").style.width = `${Math.max(0, (state.enemy.hp / state.enemy.maxHp) * 100)}%`;
+function logMsg(msg){ $("log").textContent = msg; }
 
-  document.getElementById("playerHpText").textContent = `主人公 HP ${Math.max(0, state.playerHp)} / ${state.playerMaxHp}`;
-  document.getElementById("playerHpBar").style.width = `${Math.max(0, (state.playerHp / state.playerMaxHp) * 100)}%`;
-
-  document.getElementById("activeBuffTag").textContent =
-    state.buff === "atk" ? "🔥 ATK+6バフ中" :
-    state.buff === "def" ? "🛡️ DEF+6バフ中" : "";
+function updateHud(){
+  const sg = getStage();
+  st.maxHp = 40 + (st.level - 1) * 8;
+  if(st.hp > st.maxHp) st.hp = st.maxHp;
+  $("hudHero").textContent = `釣りバカ転生者 Lv.${st.level}`;
+  $("hudArea").textContent = sg.name;
+  $("hudHp").textContent = `${st.hp}/${st.maxHp}`;
+  $("hudAtk").textContent = getAtk();
+  $("hudDef").textContent = getDef();
+  $("hudFish").textContent = st.fishCount;
+  $("hudBone").textContent = st.bones;
+  $("hudGold").textContent = st.gold;
+  const ck = $("hudCook");
+  if(st.cookBuff === "atk"){ ck.style.display="inline-block"; ck.textContent="🍳 魚焼き(ATK+6)"; }
+  else if(st.cookBuff === "def"){ ck.style.display="inline-block"; ck.textContent="🍲 魚スープ(DEF+6)"; }
+  else{ ck.style.display="none"; }
 }
 
-function playerBattleAction(act) {
-  state.guarding = false;
-  if (act === "attack") {
-    const dmg = Math.max(4, getEffectiveAtk() + Math.floor(Math.random() * 5));
-    state.enemy.hp -= dmg;
-    log(`主人公の斬撃！${state.enemy.name} に ${dmg} のダメージ！`);
-  } else if (act === "guard") {
-    state.guarding = true;
-    log("釣り竿を盾に構え、次の敵の攻撃に備えた！（被ダメ大幅軽減）");
-  } else if (act === "heal") {
-    if (state.potions > 0) {
-      state.potions -= 1;
-      const heal = 28;
-      state.playerHp = Math.min(state.playerMaxHp, state.playerHp + heal);
-      log(`携帯食料でHPが ${heal} 回復！（残り${state.potions}個）`);
-    } else {
-      log("回復アイテムが切れている！隙を見せた！");
+/* =========================================================
+   WORLD RENDERING
+   ========================================================= */
+function drawWorldTile(sx, sy, wx, wy, code){
+  const px = sx * TILE, py = sy * TILE;
+  const sg = getStage();
+  const f = animTick % 2;
+  const gKey = ((wx*7 + wy*11) % 6 === 0) ? sg.groundAlt : sg.ground;
+  const baseKey = gKey === "ice" ? `ice_${f}` : gKey;
+  ctx.drawImage(bakeSprite("wt_"+baseKey, TILES[baseKey], PAL, 2, 2), px, py);
+
+  if(code===1) ctx.drawImage(bakeSprite("wt_"+sg.wall, TILES[sg.wall], PAL, 2, 2), px, py);
+  else if(code===2) ctx.drawImage(bakeSprite("wt_dirt", TILES.dirt, PAL, 2, 2), px, py);
+  else if(code===3){
+    const wKey = sg.water === "lava" ? `lava_${f}` : sg.water === "ice" ? `ice_${f}` : `water_${f}`;
+    ctx.drawImage(bakeSprite("wt_"+wKey, TILES[wKey], PAL, 2, 2), px, py);
+  }
+  else if(code===4) ctx.drawImage(bakeSprite("wt_bridge", TILES.bridge, PAL, 2, 2), px, py);
+  else if(code===5) ctx.drawImage(bakeSprite("wt_portal_"+f, TILES["portal_"+f], PAL, 2, 2), px, py);
+  else if(code===6) ctx.drawImage(bakeSprite("wt_chest_closed", TILES.chest_closed, PAL, 2, 2), px, py);
+  else if(code===7) ctx.drawImage(bakeSprite("wt_chest_open", TILES.chest_open, PAL, 2, 2), px, py);
+  else if(code===8) ctx.drawImage(bakeSprite("wt_signpost", TILES.signpost, PAL, 2, 2), px, py);
+}
+
+function drawWorld(){
+  if($("game").style.display==="none") return;
+  const sm = getStageMap(st.stageId);
+  const camX = Math.max(0, Math.min(MAP_W - VIEW_W, st.x - Math.floor(VIEW_W / 2)));
+  const camY = Math.max(0, Math.min(MAP_H - VIEW_H, st.y - Math.floor(VIEW_H / 2)));
+
+  for(let sy=0;sy<VIEW_H;sy++){
+    for(let sx=0;sx<VIEW_W;sx++){
+      drawWorldTile(sx, sy, camX+sx, camY+sy, sm.map[camY+sy][camX+sx]);
     }
   }
 
-  updateBattleUI();
+  const hx = (st.x - camX) * TILE, hy = (st.y - camY) * TILE;
+  ctx.fillStyle = "rgba(0,0,0,0.38)";
+  ctx.fillRect(hx+7, hy+27, 18, 4);
+  const hKey = `${st.dir}_${st.stepFrame % 2}`;
+  ctx.drawImage(bakeSprite("hr_"+hKey, HERO_SPRITE[hKey], PAL, 2, 2), hx, hy - 2);
+}
 
-  if (state.enemy.hp <= 0) {
-    state.buff = null;
-    state.bones += 1;
-    log(`${state.enemy.name} を撃破！釣り場が静まり返り、骨素材+1を獲得！いざ釣り本番！`);
-    startFishing();
+function isNearWater(){
+  const sm = getStageMap(st.stageId);
+  const dirs = [[0,0],[1,0],[-1,0],[0,1],[0,-1]];
+  for(const [dx,dy] of dirs){
+    const nx = st.x + dx, ny = st.y + dy;
+    if(nx>=0 && ny>=0 && nx<MAP_W && ny<MAP_H && sm.map[ny][nx]===3) return true;
+  }
+  return false;
+}
+
+function switchStage(nextId, sx, sy, msg){
+  st.stageId = nextId;
+  st.x = sx; st.y = sy;
+  getStageMap(nextId);
+  showBanner(STAGES[nextId].name);
+  updateHud(); drawWorld();
+  logMsg(msg);
+  saveGame(false);
+}
+
+function moveHero(dx, dy){
+  if(battleState || fishState || $("menu").style.display==="block" || $("craftModal").style.display==="block") return;
+  if(dx<0) st.dir="left"; else if(dx>0) st.dir="right"; else if(dy<0) st.dir="up"; else if(dy>0) st.dir="down";
+  st.stepFrame++;
+
+  const sm = getStageMap(st.stageId);
+  const nx = st.x + dx, ny = st.y + dy;
+  if(nx<0||ny<0||nx>=MAP_W||ny>=MAP_H){ drawWorld(); return; }
+  const code = sm.map[ny][nx];
+  if(code===1 || code===3){
+    drawWorld();
+    logMsg(code===3 ? `${getStage().waterLabel}だ！隣から「釣りをする」を押して糸を垂らそう。` : "岩や木に阻まれて進めない。");
     return;
   }
 
-  // Enemy turn
-  const raw = Math.max(2, state.enemy.atk - Math.floor(getEffectiveDef() * 0.5) + Math.floor(Math.random() * 3));
-  const dmg = state.guarding ? Math.max(1, Math.floor(raw * 0.35)) : raw;
-  state.playerHp -= dmg;
-  log(`${state.enemy.name} の攻撃！${dmg} のダメージを受けた。`);
-  updateBattleUI();
+  st.x = nx; st.y = ny;
+  st.stepCount++;
 
-  if (state.playerHp <= 0) {
-    state.buff = null;
-    log("体力が尽きて拠点へ引き返した……料理や武器を整えて再挑戦しよう！");
-    renderHub();
+  if(code===5){
+    if(st.stageId==="grassland") switchStage("volcano", 3, 4, "灼熱の裂け目を越え、『火山・溶岩湖』へ到達した！");
+    else if(st.stageId==="volcano") switchStage("glacier", 3, 4, "吹雪の峠を越え、『氷山・極寒湖』へ到達した！");
+    return;
+  }
+  if(code===6){
+    if(st.stageId==="volcano") switchStage("grassland", 30, 15, "『草原・清流』へ戻った。");
+    else if(st.stageId==="glacier") switchStage("volcano", 30, 15, "『火山・溶岩湖』へ戻った。");
+    return;
+  }
+  if(code===6 && sm.openedChests[`${nx},${ny}`]){
+    logMsg("空になった宝箱だ。");
+  }else if(code===6 && !sm.openedChests[`${nx},${ny}`]){
+    sm.openedChests[`${nx},${ny}`] = true;
+    sm.map[ny][nx] = 7;
+    st.gold += 20; st.bones += 2; st.food += 1;
+    updateHud();
+    logMsg("宝箱を発見！20G・魚の骨×2・携帯食料×1を手に入れた！");
+  }else if(code===8){
+    logMsg("立て札：「南東の転移陣から火山へ、その先で氷山へ進める。水辺で『釣りをする』を押そう！」");
+  }else if(st.stepCount % 6 === 0){
+    drawWorld(); updateHud();
+    startBattle();
+    return;
+  }else if(isNearWater()){
+    logMsg(`${getStage().waterHint}（「釣りをする」で勝負できる！）`);
+  }else{
+    logMsg(`${getStage().name}を探索中……`);
+  }
+
+  drawWorld(); updateHud();
+}
+
+/* =========================================================
+   TURN-BASED BATTLE (釣りをするために戦う)
+   ========================================================= */
+function startBattle(){
+  const sg = getStage();
+  const baseE = sg.enemy;
+  const maxHp = baseE.hp + (st.level - 1) * 6;
+  battleState = {
+    name: baseE.name,
+    sprite: baseE.sprite,
+    hp: maxHp,
+    maxHp,
+    atk: baseE.atk + Math.floor(st.level / 2),
+    exp: baseE.exp,
+    gold: baseE.gold,
+    bone: baseE.bone
+  };
+  $("battleOverlay").classList.add("active");
+  $("battleSub").textContent = `${sg.name} ／ 釣り場の魔物を排除しよう！`;
+  $("battleBuffInfo").textContent = st.cookBuff ? `料理バフ発動中 (${st.cookBuff.toUpperCase()})` : "";
+  $("bHeroName").textContent = `主人公 Lv.${st.level}`;
+  $("bEnemyName").textContent = battleState.name;
+  syncBattleUI();
+  drawBattle();
+  setBattleMsg(`${battleState.name}が現れた！釣り場を守る魔物を蹴散らせ！`);
+}
+
+function setBattleMsg(txt){
+  $("battleMsg").textContent = txt;
+  $("bHeroHp").textContent = `${st.hp} / ${st.maxHp}`;
+  $("bEnemyHp").textContent = `${Math.max(0, battleState.hp)} / ${battleState.maxHp}`;
+}
+
+function syncBattleUI(){
+  $("bHeroHp").textContent = `${st.hp} / ${st.maxHp}`;
+  $("bEnemyHp").textContent = `${Math.max(0, battleState.hp)} / ${battleState.maxHp}`;
+}
+
+function showBattlePop(val, kind){
+  const el = document.createElement("div");
+  el.className = "fx-pop" + (kind==="hero"?" enemy-hit-hero":kind==="heal"?" heal":"");
+  el.textContent = (kind==="heal"?"+":"-") + val;
+  el.style.left = kind==="enemy" ? "72%" : "22%";
+  el.style.top = "34%";
+  $("battleFx").appendChild(el);
+  setTimeout(()=>el.remove(), 820);
+}
+
+function drawBattle(){
+  if(!battleState) return;
+  const c = $("battleCanvas"), g = c.getContext("2d");
+  g.imageSmoothingEnabled = false;
+  g.clearRect(0,0,640,320);
+
+  if(st.stageId==="grassland"){
+    g.fillStyle = "#5d8aa8"; g.fillRect(0,0,640,175);
+    g.fillStyle = "#457849"; g.fillRect(0,175,640,145);
+  }else if(st.stageId==="volcano"){
+    g.fillStyle = "#3b1518"; g.fillRect(0,0,640,175);
+    g.fillStyle = "#241926"; g.fillRect(0,175,640,145);
+  }else{
+    g.fillStyle = "#1e3a5f"; g.fillRect(0,0,640,175);
+    g.fillStyle = "#2b547e"; g.fillRect(0,175,640,145);
+  }
+
+  const bob = (animTick % 2 === 0) ? 0 : -4;
+  const hSpr = bakeSprite("bh_down_0", HERO_SPRITE.down_0, PAL, 5, 2);
+  g.drawImage(hSpr, 125, 165 + bob);
+
+  const eGrid = ENEMY_SPRITES[battleState.sprite] || ENEMY_SPRITES.slime;
+  const eSpr = bakeSprite("be_"+battleState.sprite, eGrid, PAL, 5, 2);
+  g.drawImage(eSpr, 440, 175 - bob);
+}
+
+function endBattleWin(){
+  const b = battleState;
+  st.exp += b.exp;
+  st.gold += b.gold;
+  st.bones += b.bone;
+  st.cookBuff = null; // 料理バフは1戦消費
+  let lvMsg = "";
+  if(st.exp >= st.level * 20){
+    st.exp -= st.level * 20;
+    st.level++;
+    st.maxHp = 40 + (st.level - 1) * 8;
+    st.hp = st.maxHp;
+    lvMsg = ` レベルアップ！Lv.${st.level}になった！`;
+  }
+  battleState = null;
+  $("battleOverlay").classList.remove("active");
+  updateHud(); drawWorld();
+  logMsg(`${b.name}を撃破！${b.exp}EXP・${b.gold}G・魚の骨+${b.bone}を獲得。釣り場が安全になった！${lvMsg}`);
+  saveGame(false);
+}
+
+function enemyCounter(lead){
+  const raw = Math.max(1, battleState.atk - getDef() + Math.floor(Math.random()*3));
+  st.hp = Math.max(0, st.hp - raw);
+  showBattlePop(raw, "hero");
+  syncBattleUI(); updateHud();
+  if(st.hp <= 0){
+    st.cookBuff = null;
+    st.hp = Math.max(1, Math.floor(st.maxHp / 2));
+    battleState = null;
+    $("battleOverlay").classList.remove("active");
+    logMsg(`${lead} ${raw}ダメージを受けて力尽きた……体勢を立て直そう！`);
+    updateHud(); drawWorld();
+  }else{
+    setBattleMsg(`${lead} ${battleState.name}の反撃！${raw}ダメージを受けた！`);
   }
 }
 
-function pickFishForStage(st) {
-  const roll = Math.random();
-  if (roll < 0.22) return st.fishes[2]; // ★4 伝説
-  if (roll < 0.55) return st.fishes[1]; // ★2〜3
-  return st.fishes[0];
+$("cmdAttack").onclick = () => {
+  if(!battleState) return;
+  const dmg = Math.max(3, getAtk() + Math.floor(Math.random()*4));
+  battleState.hp -= dmg;
+  showBattlePop(dmg, "enemy");
+  syncBattleUI();
+  if(battleState.hp <= 0) endBattleWin();
+  else enemyCounter(`主人公の攻撃で${dmg}ダメージ！`);
+};
+
+$("cmdHeavy").onclick = () => {
+  if(!battleState) return;
+  const dmg = Math.max(5, Math.floor(getAtk() * 1.45));
+  battleState.hp -= dmg;
+  showBattlePop(dmg, "enemy");
+  syncBattleUI();
+  if(battleState.hp <= 0) endBattleWin();
+  else enemyCounter(`豪快薙ぎで${dmg}ダメージ！`);
+};
+
+$("cmdHeal").onclick = () => {
+  if(!battleState) return;
+  if(st.food <= 0){ setBattleMsg("携帯食料がない！"); return; }
+  st.food--;
+  const heal = 22;
+  st.hp = Math.min(st.maxHp, st.hp + heal);
+  showBattlePop(heal, "heal");
+  syncBattleUI(); updateHud();
+  enemyCounter(`携帯食料でHP+${heal}回復！`);
+};
+
+$("cmdRun").onclick = () => {
+  if(!battleState) return;
+  battleState = null;
+  $("battleOverlay").classList.remove("active");
+  logMsg("戦闘から撤退した。");
+  updateHud(); drawWorld();
+};
+
+/* =========================================================
+   TENSION & LINE FISHING + HIGH RARITY CUT-IN
+   ========================================================= */
+function pickFish(){
+  const list = getStage().fishes;
+  const r = Math.random();
+  if(r < 0.24) return list[2]; // ★4 伝説
+  if(r < 0.58) return list[1]; // ★2 or ★3
+  return list[0];
 }
 
-function startFishing() {
-  const st = state.currentStage;
-  const f = pickFishForStage(st);
-  state.fish = f;
-  state.distance = f.dist;
-  state.tension = 15;
-  state.reeling = false;
-  state.thrashing = false;
-  state.thrashTimer = 0;
-
-  document.getElementById("phaseLabel").textContent = `${st.name} ／ テンション＆ラインアクション`;
-  document.getElementById("battlePanel").style.display = "none";
-  document.getElementById("fishPanel").style.display = "block";
-
-  document.getElementById("fishTargetTitle").textContent = `ヒット！ターゲット：${f.name}`;
-  const badge = document.getElementById("fishRarityBadge");
-  badge.className = `badge r${f.rarity}`;
+function startFishing(){
+  if(!isNearWater()){
+    logMsg("水辺（青・溶岩・氷穴）のすぐそばで押すと釣り糸を垂らせるよ！");
+    return;
+  }
+  const f = pickFish();
+  fishState = {
+    fish: f,
+    dist: f.dist,
+    tension: 12,
+    reeling: false,
+    thrashing: false,
+    thrashTimer: 0
+  };
+  $("fishOverlay").classList.add("active");
+  $("fishTitle").textContent = `🎣 ヒット！「${f.name}」と勝負！`;
+  const badge = $("fishRarityBadge");
+  badge.className = `rarity-tag r${f.rarity}`;
   badge.textContent = f.label;
+  fishLastTime = performance.now();
+  if(fishAnimId) cancelAnimationFrame(fishAnimId);
+  fishAnimId = requestAnimationFrame(fishLoop);
+}
 
-  if (f.rarity >= 3) {
-    log(`⚡ 強い手応え！「${f.name}（${f.label}）」が食いついた！テンション管理に集中！`);
-  } else {
-    log(`「${f.name}」がヒット！暴れるときは指を離すか「いなす」で糸を守ろう！`);
+function setReeling(v){
+  if(!fishState) return;
+  fishState.reeling = v;
+  $("btnReelHold").classList.toggle("active", v);
+}
+
+$("btnEaseLine").onclick = () => {
+  if(!fishState) return;
+  fishState.tension = Math.max(0, fishState.tension - 18);
+};
+
+function fishLoop(now){
+  if(!fishState) return;
+  const dt = Math.min(0.05, (now - fishLastTime) / 1000);
+  fishLastTime = now;
+  const fs = fishState, f = fs.fish;
+
+  if(!fs.thrashing && Math.random() < f.thrash * (dt * 60)){
+    fs.thrashing = true;
+    fs.thrashTimer = 0.7 + Math.random() * 0.6;
   }
 
-  state.lastTime = performance.now();
-  if (state.animId) cancelAnimationFrame(state.animId);
-  state.animId = requestAnimationFrame(fishLoop);
-}
-
-function setReeling(active) {
-  state.reeling = active;
-  const btn = document.getElementById("reelBtn");
-  if (active) btn.classList.add("active");
-  else btn.classList.remove("active");
-}
-
-function easeLine() {
-  state.tension = Math.max(0, state.tension - 18);
-  log("糸をふわりと緩めて魚の引きをいなした！（テンション-18%）");
-}
-
-function fishLoop(now) {
-  const dt = Math.min(0.05, (now - state.lastTime) / 1000);
-  state.lastTime = now;
-  const f = state.fish;
-
-  if (!state.thrashing && Math.random() < f.thrashRate * (dt * 60)) {
-    state.thrashing = true;
-    state.thrashTimer = 0.75 + Math.random() * 0.65;
-  }
-
-  if (state.thrashing) {
-    state.thrashTimer -= dt;
-    state.tension += (state.reeling ? 68 : 22) * dt;
-    state.distance = Math.min(f.dist + 8, state.distance + (f.pull * 0.25) * dt);
-    if (state.thrashTimer <= 0) state.thrashing = false;
-  } else {
-    if (state.reeling) {
-      state.distance -= 13.5 * dt;
-      state.tension += 34 * dt;
-    } else {
-      state.tension = Math.max(0, state.tension - 24 * dt);
+  if(fs.thrashing){
+    fs.thrashTimer -= dt;
+    fs.tension += (fs.reeling ? 72 : 24) * dt;
+    fs.dist = Math.min(f.dist + 8, fs.dist + (f.pull * 0.22) * dt);
+    if(fs.thrashTimer <= 0) fs.thrashing = false;
+  }else{
+    if(fs.reeling){
+      const reelSpeed = 14 + st.rodBonus * 1.5;
+      fs.dist -= reelSpeed * dt;
+      fs.tension += Math.max(18, 34 - st.rodBonus * 2) * dt;
+    }else{
+      fs.tension = Math.max(0, fs.tension - 24 * dt);
     }
   }
 
-  // Update UI meters
-  const progress = Math.max(0, Math.min(100, ((f.dist - state.distance) / f.dist) * 100));
-  document.getElementById("distText").textContent = `${Math.max(0, state.distance).toFixed(1)}m`;
-  document.getElementById("distBar").style.width = `${progress}%`;
+  const pctDist = Math.max(0, Math.min(100, ((f.dist - fs.dist) / f.dist) * 100));
+  $("distLabel").textContent = `${Math.max(0, fs.dist).toFixed(1)}m`;
+  $("distBar").style.width = `${pctDist}%`;
 
-  const tPct = Math.max(0, Math.min(100, state.tension));
-  document.getElementById("tensionText").textContent = `${Math.round(tPct)}%${state.thrashing ? " ⚠️暴れ中！" : ""}`;
-  const tBar = document.getElementById("tensionBar");
-  tBar.style.width = `${tPct}%`;
-  tBar.style.background = tPct >= 80 ? "var(--danger)" : tPct >= 50 ? "#eab308" : "var(--ok)";
+  const tVal = Math.max(0, Math.min(100, fs.tension));
+  $("tensionLabel").textContent = `${Math.round(tVal)}%${fs.thrashing ? " ⚠️暴れ中!" : ""}`;
+  const tBar = $("tensionBar");
+  tBar.style.width = `${tVal}%`;
+  tBar.style.background = tVal >= 80 ? "#ef5350" : tVal >= 50 ? "#facc15" : "#4cc480";
 
-  drawFishCanvas(now);
+  drawFishScene(now);
 
-  if (state.tension >= 100) {
-    cancelAnimationFrame(state.animId);
-    setReeling(false);
-    log(`💥 パチンッ！ラインテンションが限界に達し「${f.name}」に逃げられた……！`);
-    renderHub();
+  if(fs.tension >= 100){
+    cancelAnimationFrame(fishAnimId);
+    fishState = null; setReeling(false);
+    $("fishOverlay").classList.remove("active");
+    logMsg(`💥 パチンッ！テンション限界で「${f.name}」に糸を切られた……！`);
+    return;
+  }
+  if(fs.dist <= 0){
+    cancelAnimationFrame(fishAnimId);
+    const caught = fs.fish;
+    fishState = null; setReeling(false);
+    $("fishOverlay").classList.remove("active");
+    onCaughtFish(caught);
     return;
   }
 
-  if (state.distance <= 0) {
-    cancelAnimationFrame(state.animId);
-    setReeling(false);
-    onFishCaught(f);
-    return;
-  }
-
-  state.animId = requestAnimationFrame(fishLoop);
+  fishAnimId = requestAnimationFrame(fishLoop);
 }
 
-function drawFishCanvas(now) {
-  const canvas = document.getElementById("fishCanvas");
-  const ctx = canvas.getContext("2d");
-  const st = state.currentStage;
-  const w = canvas.width, h = canvas.height;
+function drawFishScene(now){
+  const c = $("fishCanvas"), g = c.getContext("2d");
+  g.imageSmoothingEnabled = false;
+  const sg = getStage();
+  g.clearRect(0,0,640,320);
 
-  ctx.clearRect(0, 0, w, h);
+  // Upper sky/cliff & lower water/magma/ice
+  g.fillStyle = sg.id==="volcano" ? "#2b1215" : sg.id==="glacier" ? "#1b3b5c" : "#3b6e8c";
+  g.fillRect(0,0,640,120);
+  g.fillStyle = sg.id==="volcano" ? "#c2410c" : sg.id==="glacier" ? "#0e7490" : "#0284c7";
+  g.fillRect(0,120,640,200);
 
-  // Sky / upper area
-  ctx.fillStyle = st.bgTop;
-  ctx.fillRect(0, 0, w, h * 0.42);
+  // Angler on bank
+  const hSpr = bakeSprite("fh_right", HERO_SPRITE.right_0, PAL, 3, 2);
+  g.drawImage(hSpr, 50, 74);
 
-  // Water / magma / ice lake
-  ctx.fillStyle = st.bgWater;
-  ctx.fillRect(0, h * 0.42, w, h * 0.58);
-
-  // Angler position
-  const anglerX = 75, anglerY = h * 0.42;
-  ctx.fillStyle = "#f8fafc";
-  ctx.beginPath();
-  ctx.arc(anglerX, anglerY - 26, 9, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillRect(anglerX - 6, anglerY - 17, 12, 17);
-
-  // Fish position based on distance
-  const ratio = Math.max(0.08, Math.min(1, state.distance / state.fish.dist));
-  const fishX = 150 + ratio * 280 + Math.sin(now * 0.012) * (state.thrashing ? 12 : 3);
-  const fishY = h * 0.68 + Math.cos(now * 0.008) * 10;
+  // Fish position
+  const ratio = Math.max(0.06, Math.min(1, fishState.dist / fishState.fish.dist));
+  const fx = 160 + ratio * 380 + Math.sin(now * 0.015) * (fishState.thrashing ? 14 : 4);
+  const fy = 195 + Math.cos(now * 0.009) * 18;
 
   // Line
-  ctx.strokeStyle = state.tension >= 80 ? "#ef4444" : "#e2e8f0";
-  ctx.lineWidth = state.reeling ? 2.5 : 1.5;
-  ctx.beginPath();
-  ctx.moveTo(anglerX + 24, anglerY - 28);
-  ctx.lineTo(fishX, fishY);
-  ctx.stroke();
+  g.strokeStyle = fishState.tension >= 80 ? "#ef5350" : "#f8fafc";
+  g.lineWidth = fishState.reeling ? 3 : 2;
+  g.beginPath();
+  g.moveTo(100, 92);
+  g.lineTo(fx + 18, fy + 16);
+  g.stroke();
 
-  // Fish body
-  ctx.save();
-  ctx.translate(fishX, fishY);
-  if (state.thrashing) ctx.rotate(Math.sin(now * 0.04) * 0.25);
-  ctx.fillStyle = state.fish.rarity === 4 ? "#facc15" : state.fish.rarity === 3 ? "#c084fc" : "#fde047";
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 22 + state.fish.rarity * 3, 10 + state.fish.rarity * 2, 0, 0, Math.PI * 2);
-  ctx.fill();
-  // Tail
-  ctx.beginPath();
-  ctx.moveTo(20, 0);
-  ctx.lineTo(34, -10);
-  ctx.lineTo(34, 10);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
+  // Fish sprite
+  const fGrid = FISH_SPRITES["r"+fishState.fish.rarity] || FISH_SPRITES.r1;
+  const fSpr = bakeSprite("ff_"+fishState.fish.rarity, fGrid, PAL, 3, 2);
+  g.drawImage(fSpr, fx, fy);
 }
 
-function onFishCaught(f) {
-  state.fishCount += 1;
-  const gainedBones = f.rarity;
-  state.bones += gainedBones;
-  if (!state.caught[f.name]) {
-    state.caught[f.name] = { rarity: f.rarity, count: 0 };
+function onCaughtFish(f){
+  st.fishCount++;
+  const boneGain = f.rarity;
+  st.bones += boneGain;
+  const len = (25 + f.rarity * 22 + Math.floor(Math.random() * 25)) + "cm";
+  if(!st.dex[f.name]){
+    st.dex[f.name] = { rarity:f.rarity, count:1, bestLen:len };
+  }else{
+    st.dex[f.name].count++;
   }
-  state.caught[f.name].count += 1;
+  updateHud(); drawWorld();
+  saveGame(false);
 
-  log(`🎉 「${f.name}（${f.label}）」を釣り上げた！魚+1・骨素材+${gainedBones}を獲得！`);
-
-  if (f.rarity >= 3) {
-    document.getElementById("cutinRarity").className = `badge r${f.rarity}`;
-    document.getElementById("cutinRarity").textContent = f.label;
-    document.getElementById("cutinTitle").textContent =
-      f.rarity === 4 ? `伝説降臨！「${f.name}」制覇！` : `大物ゲット！「${f.name}」！`;
-    document.getElementById("cutinDesc").textContent =
-      `激しい引きを制して「${f.name}」を引き上げた！魚の骨+${gainedBones}と釣果+1を獲得しました。`;
-    document.getElementById("cutinModal").classList.add("show");
-  } else {
-    renderHub();
+  if(f.rarity >= 3){
+    $("cutinRarity").className = `rarity-tag r${f.rarity}`;
+    $("cutinRarity").textContent = f.label;
+    $("cutinHeading").textContent = f.rarity === 4 ? `★ 伝説降臨！「${f.name}」制覇！` : `✦ 大物釣り上げ！「${f.name}」！`;
+    $("cutinBody").textContent = `${f.desc}（サイズ：${len}／魚の骨+${boneGain}・釣果+1を獲得！）`;
+    $("cutinModal").classList.add("show");
+  }else{
+    logMsg(`🎉 「${f.name}（${f.label}・${len}）」を釣り上げた！魚+1・骨+${boneGain}を獲得！`);
   }
 }
 
-function closeCutin() {
-  document.getElementById("cutinModal").classList.remove("show");
-  renderHub();
+$("btnCloseCutin").onclick = () => {
+  $("cutinModal").classList.remove("show");
+  logMsg("大物をクーラーボックスに収めた！次の釣り場や料理・クラフトに活かそう。");
+};
+
+/* =========================================================
+   COOKING BUFFS, BONE CRAFTING & BAG
+   ========================================================= */
+function openCraft(){
+  $("menu").style.display = "none";
+  $("craftModal").style.display = "block";
+  const cards = $("craftCards");
+  cards.innerHTML = `
+    <div class="info-card">
+      <div>
+        <h3>🍳 魚焼き（次の戦闘 ATK+6）</h3>
+        <p class="small">釣った魚を1匹焼いて、次のターン制バトルで攻撃力を大きく高める。</p>
+      </div>
+      <button class="primary" id="doCookAtk" ${st.fishCount<1?"disabled":""}>魚1匹で調理する</button>
+    </div>
+    <div class="info-card">
+      <div>
+        <h3>🍲 魚スープ（次の戦闘 DEF+6）</h3>
+        <p class="small">釣った魚を1匹煮込み、次のターン制バトルで受けるダメージを大幅に減らす。</p>
+      </div>
+      <button class="primary" id="doCookDef" ${st.fishCount<1?"disabled":""}>魚1匹で調理する</button>
+    </div>
+    <div class="info-card">
+      <div>
+        <h3>🦴 骨の釣竿強化（巻き上げ+1／現在+${st.rodBonus}）</h3>
+        <p class="small">魚の骨を3個使い、リール巻き上げを速くしテンション上昇を少し抑える。</p>
+      </div>
+      <button class="fish-btn" id="doCraftRod" ${st.bones<3?"disabled":""}>骨3個で強化する</button>
+    </div>
+    <div class="info-card">
+      <div>
+        <h3>⚔ 骨の剣・骨の鎧（現在 攻+${st.weaponAtk}／防+${st.armorDef}）</h3>
+        <p class="small">魚の骨を3個使い、武器の攻撃力+3＆防具の防御力+2を鍛造する。</p>
+      </div>
+      <button id="doCraftGear" ${st.bones<3?"disabled":""}>骨3個で鍛造する</button>
+    </div>
+  `;
+
+  $("doCookAtk").onclick = () => {
+    if(st.fishCount<1) return;
+    st.fishCount--; st.cookBuff="atk"; updateHud(); openCraft();
+    logMsg("『魚焼き』を仕込んだ！次の戦闘でATK+6！");
+  };
+  $("doCookDef").onclick = () => {
+    if(st.fishCount<1) return;
+    st.fishCount--; st.cookBuff="def"; updateHud(); openCraft();
+    logMsg("『魚スープ』を仕込んだ！次の戦闘でDEF+6！");
+  };
+  $("doCraftRod").onclick = () => {
+    if(st.bones<3) return;
+    st.bones-=3; st.rodBonus++; updateHud(); openCraft(); saveGame(false);
+    logMsg(`魚の骨で釣り竿を強化した！巻き上げボーナス+${st.rodBonus}！`);
+  };
+  $("doCraftGear").onclick = () => {
+    if(st.bones<3) return;
+    st.bones-=3; st.weaponAtk+=3; st.armorDef+=2; updateHud(); openCraft(); saveGame(false);
+    logMsg(`魚の骨から武具を鍛造！武器+${st.weaponAtk}／防具+${st.armorDef}！`);
+  };
 }
 
-log("異世界釣行スタート！ステージを選んで釣り場へ向かおう。");
-renderHub();
+function openBag(){
+  $("craftModal").style.display = "none";
+  $("menu").style.display = "block";
+  const entries = Object.entries(st.dex);
+  const dexHtml = entries.length === 0
+    ? `<p class="small">まだ魚が釣れていません。水辺で「釣りをする」に挑戦しよう！</p>`
+    : `<div class="card-grid">${entries.map(([name, info])=>`
+        <div class="info-card">
+          <h3><span>${name}</span><span class="rarity-tag r${info.rarity}">★${info.rarity}</span></h3>
+          <div class="small">釣果：${info.count}匹 ／ 記録：${info.bestLen}</div>
+        </div>
+      `).join("")}</div>`;
+
+  $("bagContent").innerHTML = `
+    <p>Lv.${st.level}（EXP ${st.exp}/${st.level*20}）／ 所持金：<b>${st.gold}G</b> ／ 携帯食料：<b>${st.food}個</b></p>
+    <p>武器攻撃：<b>+${st.weaponAtk}</b> ／ 防具防御：<b>+${st.armorDef}</b> ／ 釣竿強化：<b>+${st.rodBonus}</b></p>
+    <h3 style="margin:10px 0 4px;color:var(--gold);font-size:14px">📖 異界魚類図鑑</h3>
+    ${dexHtml}
+  `;
+}
+
+/* =========================================================
+   SAVE / LOAD & INPUT BINDINGS
+   ========================================================= */
+function saveGame(showMsg = true){
+  try{
+    localStorage.setItem("angler_odyssey_save_v1", JSON.stringify({ st, stageMaps }));
+    $("btnContinue").disabled = false;
+    if(showMsg) logMsg("冒険の記録をセーブした！");
+  }catch(e){}
+}
+
+function loadGame(){
+  const raw = localStorage.getItem("angler_odyssey_save_v1");
+  if(!raw){ logMsg("セーブデータが見つからないよ。"); return; }
+  try{
+    const d = JSON.parse(raw);
+    st = Object.assign(defaultState(), d.st || {});
+    stageMaps = d.stageMaps || {};
+    getStageMap(st.stageId);
+    $("title").style.display = "none";
+    $("game").style.display = "block";
+    updateHud(); drawWorld();
+    showBanner(getStage().name);
+    logMsg(`冒険を再開した！（Lv.${st.level}・${getStage().name}）`);
+  }catch(e){
+    logMsg("セーブデータの読み込みに失敗した。");
+  }
+}
+
+$("btnNewGame").onclick = () => {
+  st = defaultState();
+  stageMaps = {};
+  getStageMap("grassland");
+  $("title").style.display = "none";
+  $("game").style.display = "block";
+  updateHud(); drawWorld();
+  showBanner(getStage().name);
+  logMsg("異世界釣行スタート！水辺へ向かって「釣りをする」を押そう。");
+};
+$("btnContinue").onclick = loadGame;
+$("btnFishAction").onclick = startFishing;
+$("btnInspect").onclick = () => {
+  if(isNearWater()) logMsg(`${getStage().waterLabel}：「釣りをする」で魚と勝負できるスポットだ！`);
+  else logMsg(`${getStage().name}：水辺を探して「釣りをする」を押そう。`);
+};
+$("btnBag").onclick = openBag;
+$("btnCloseBag").onclick = () => { $("menu").style.display = "none"; };
+$("btnCraft").onclick = openCraft;
+$("btnCloseCraft").onclick = () => { $("craftModal").style.display = "none"; };
+$("btnSave").onclick = () => saveGame(true);
+
+document.querySelectorAll("[data-dir]").forEach(btn => {
+  btn.onclick = () => {
+    const map = { up:[0,-1], down:[0,1], left:[-1,0], right:[1,0] };
+    moveHero(...map[btn.dataset.dir]);
+  };
+});
+
+document.addEventListener("keydown", e => {
+  const map = {
+    ArrowUp:[0,-1], w:[0,-1], W:[0,-1],
+    ArrowDown:[0,1], s:[0,1], S:[0,1],
+    ArrowLeft:[-1,0], a:[-1,0], A:[-1,0],
+    ArrowRight:[1,0], d:[1,0], D:[1,0]
+  };
+  if(map[e.key]){ e.preventDefault(); moveHero(...map[e.key]); }
+});
+
+setInterval(() => {
+  animTick++;
+  if(battleState) drawBattle();
+  else drawWorld();
+}, 450);
+
+$("btnContinue").disabled = !localStorage.getItem("angler_odyssey_save_v1");
+getStageMap("grassland");
+updateHud();
 </script>
 </body>
 </html>
