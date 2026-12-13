@@ -40,7 +40,33 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none}
 #actions{display:flex;gap:8px;flex-wrap:wrap}
 #actions button{flex:1;min-width:105px}
 #log{min-height:54px;font-size:12px;line-height:1.6;color:#dce6f5}
-#title,#menu,#craftModal,#battleOverlay,#fishOverlay{display:none}
+
+/* Full-screen menu destinations */
+#title,#menu,#bagScreen,#craftModal,#inspectScreen,#battleOverlay,#fishOverlay{display:none}
+.app-subscreen{
+  position:fixed;inset:0;z-index:45;width:100%;height:100dvh;overflow:auto;
+  margin:0;padding:clamp(16px,4vw,30px);
+  border:0;border-radius:0;box-shadow:none;
+  background:radial-gradient(ellipse at 50% 0%,#30435d 0%,#172438 58%,#0b1220 100%);
+}
+.app-subscreen.active{display:block}
+.subscreen-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding-bottom:12px;margin-bottom:14px;border-bottom:2px solid #8b7952}
+.subscreen-heading h2{margin:3px 0;color:#fff0bd;font-size:clamp(18px,4vw,25px)}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.menu-tile{min-height:118px;display:flex;flex-direction:column;align-items:flex-start;
+  justify-content:center;gap:7px;text-align:left;padding:16px;
+  background:linear-gradient(145deg,#304765,#1a2a40);border:2px solid #8a9bb2}
+.menu-tile strong{font-size:15px;color:#fff1c5}
+.menu-tile span{font-size:11px;color:#c6d4e6;font-weight:normal}
+#bagContent,#inspectContent{margin-top:12px}
+@media(max-width:420px){
+  .subscreen-heading{align-items:flex-start;flex-direction:column}
+  .subscreen-heading>button{width:100%}
+  .menu-grid{grid-template-columns:1fr}
+  .menu-tile{min-height:90px}
+}
+
 #title{display:block;text-align:center;padding:22px 14px}
 #title .emblem{font-size:40px;margin:10px 0;color:var(--gold);text-shadow:3px 3px #6d4d25}
 #title p{color:var(--muted);font-size:13px;line-height:1.8}
@@ -169,27 +195,64 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none}
 
     <div id="actions">
       <button class="fish-btn" id="btnFishAction">🎣 釣りをする</button>
-      <button id="btnInspect">調べる</button>
-      <button id="btnBag">持ち物・魚図鑑</button>
-      <button id="btnCraft">料理＆骨工房</button>
-      <button id="btnSave">セーブ</button>
+      <button id="btnOpenMenu" class="primary">☰ メニューを開く</button>
     </div>
 
     <div id="log" class="panel">前世の釣りバカは異世界の川辺に立った。水辺（青・溶岩・氷穴）の近くで「釣りをする」を押そう！</div>
 
-    <!-- BAG & FISH DEX MODAL -->
-    <section id="menu" class="panel">
-      <h2>🎒 持ち物・装備・釣果図鑑</h2>
-      <div id="bagContent"></div>
-      <div class="row"><button id="btnCloseBag">閉じる</button></div>
+    <!-- MAIN MENU: opens as its own full-screen view -->
+    <section id="menu" class="panel app-subscreen" aria-label="メニュー">
+      <div class="subscreen-heading">
+        <div>
+          <div class="quest-kicker">ADVENTURER MENU</div>
+          <h2>☰ メニュー</h2>
+          <p class="small">冒険に必要な情報や機能を選ぼう。</p>
+        </div>
+        <button id="btnCloseMenu">フィールドに戻る</button>
+      </div>
+      <div class="menu-grid">
+        <button class="menu-tile" id="btnBag">🎒<strong>持ち物・魚図鑑</strong><span>所持品・装備・釣果記録</span></button>
+        <button class="menu-tile" id="btnCraft">🍳<strong>料理＆骨工房</strong><span>料理バフ・釣り具・武具強化</span></button>
+        <button class="menu-tile" id="btnInspect">🔎<strong>周囲を調べる</strong><span>現在地や釣り場を確認</span></button>
+        <button class="menu-tile" id="btnSave">💾<strong>冒険をセーブ</strong><span>現在の進行状況を保存</span></button>
+      </div>
     </section>
 
-    <!-- COOKING & BONE CRAFT MODAL -->
-    <section id="craftModal" class="panel">
-      <h2>🍳 料理バフ＆魚の骨クラフト</h2>
+    <!-- BAG & FISH DEX: a separate full-screen view -->
+    <section id="bagScreen" class="panel app-subscreen" aria-label="持ち物・魚図鑑">
+      <div class="subscreen-heading">
+        <div>
+          <div class="quest-kicker">INVENTORY & FISH ENCYCLOPEDIA</div>
+          <h2>🎒 持ち物・装備・釣果図鑑</h2>
+        </div>
+        <button id="btnCloseBag">メニューに戻る</button>
+      </div>
+      <div id="bagContent"></div>
+    </section>
+
+    <!-- COOKING & BONE CRAFT: a separate full-screen view -->
+    <section id="craftModal" class="panel app-subscreen" aria-label="料理と骨工房">
+      <div class="subscreen-heading">
+        <div>
+          <div class="quest-kicker">COOKING & EQUIPMENT WORKSHOP</div>
+          <h2>🍳 料理バフ＆魚の骨クラフト</h2>
+        </div>
+        <button id="btnCloseCraft">メニューに戻る</button>
+      </div>
       <p class="small">釣った魚でターン制バトル用の<b>料理バフ</b>を作り、魚の骨で<b>武器・防具・釣り具</b>を強化しよう！</p>
       <div class="card-grid" id="craftCards"></div>
-      <div class="row"><button id="btnCloseCraft">工房を出る</button></div>
+    </section>
+
+    <!-- FIELD INSPECTION: a separate full-screen view -->
+    <section id="inspectScreen" class="panel app-subscreen" aria-label="周囲を調べる">
+      <div class="subscreen-heading">
+        <div>
+          <div class="quest-kicker">FIELD INFORMATION</div>
+          <h2>🔎 周囲を調べる</h2>
+        </div>
+        <button id="btnCloseInspect">メニューに戻る</button>
+      </div>
+      <div id="inspectContent" class="info-card"></div>
     </section>
   </section>
 </div>
@@ -1124,8 +1187,7 @@ $("btnCloseCutin").onclick = () => {
    COOKING BUFFS, BONE CRAFTING & BAG
    ========================================================= */
 function openCraft(){
-  $("menu").style.display = "none";
-  $("craftModal").style.display = "block";
+  showSubscreen("craftModal");
   const cards = $("craftCards");
   cards.innerHTML = `
     <div class="info-card">
@@ -1180,9 +1242,14 @@ function openCraft(){
   };
 }
 
+function showSubscreen(id){
+  ["menu","bagScreen","craftModal","inspectScreen"].forEach(name => {
+    $(name).classList.toggle("active", name === id);
+  });
+}
+function openMenu(){ showSubscreen("menu"); }
 function openBag(){
-  $("craftModal").style.display = "none";
-  $("menu").style.display = "block";
+  showSubscreen("bagScreen");
   const entries = Object.entries(st.dex);
   const dexHtml = entries.length === 0
     ? `<p class="small">まだ魚が釣れていません。水辺で「釣りをする」に挑戦しよう！</p>`
@@ -1242,15 +1309,21 @@ $("btnNewGame").onclick = () => {
 };
 $("btnContinue").onclick = loadGame;
 $("btnFishAction").onclick = startFishing;
-$("btnInspect").onclick = () => {
-  if(isNearWater()) logMsg(`${getStage().waterLabel}：「釣りをする」で魚と勝負できるスポットだ！`);
-  else logMsg(`${getStage().name}：水辺を探して「釣りをする」を押そう。`);
-};
+$("btnOpenMenu").onclick = openMenu;
+$("btnCloseMenu").onclick = () => showSubscreen("");
 $("btnBag").onclick = openBag;
-$("btnCloseBag").onclick = () => { $("menu").style.display = "none"; };
+$("btnCloseBag").onclick = openMenu;
 $("btnCraft").onclick = openCraft;
-$("btnCloseCraft").onclick = () => { $("craftModal").style.display = "none"; };
-$("btnSave").onclick = () => saveGame(true);
+$("btnCloseCraft").onclick = openMenu;
+$("btnInspect").onclick = () => {
+  const near = isNearWater();
+  $("inspectContent").innerHTML = near
+    ? `<h3>${getStage().name}</h3><p>近くに${getStage().waterLabel}がある！「釣りをする」から魚との勝負に挑戦できるよ。</p>`
+    : `<h3>${getStage().name}</h3><p>今は水辺から離れているみたい。フィールドを歩いて、水辺や釣り場を探そう。</p>`;
+  showSubscreen("inspectScreen");
+};
+$("btnCloseInspect").onclick = openMenu;
+$("btnSave").onclick = () => { saveGame(true); };
 
 const directionMap = { up:[0,-1], down:[0,1], left:[-1,0], right:[1,0] };
 let touchMoveTimer = null;
@@ -1271,6 +1344,10 @@ document.querySelectorAll("[data-dir]").forEach(btn => {
 window.addEventListener("blur", stopTouchMove);
 
 document.addEventListener("keydown", e => {
+  if(["menu","bagScreen","craftModal","inspectScreen"].some(id => $(id).classList.contains("active"))) {
+    if(e.key === "Escape") showSubscreen("");
+    return;
+  }
   const map = {
     ArrowUp:[0,-1], w:[0,-1], W:[0,-1],
     ArrowDown:[0,1], s:[0,1], S:[0,1],
