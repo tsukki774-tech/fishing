@@ -51,7 +51,7 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none}
 
 /* Touch D-Pad */
 #touch{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,42px);gap:4px;justify-content:center}
-#touch button{padding:3px;font-size:18px}
+#touch button{padding:3px;font-size:18px;touch-action:none}
 #touch .empty{visibility:hidden}
 @media(min-width:660px){#playrow{display:grid;grid-template-columns:1fr 176px;gap:12px;align-items:center}}
 
@@ -98,21 +98,39 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none}
 #cutinModal.show{display:flex}
 .cutin-card{max-width:400px;width:100%;background:linear-gradient(160deg,#25344d,#0f172a);border:3px solid var(--gold);border-radius:8px;padding:20px;text-align:center;box-shadow:0 0 36px rgba(244,210,122,.4)}
 .cutin-card h2{margin:8px 0 6px;color:var(--gold);font-size:20px}
+
+#questStrip{padding:8px 12px;border-color:#b99a5b;background:linear-gradient(100deg,#263c4d,#17283a)}
+.quest-kicker{font-size:9px;letter-spacing:.2em;color:#e6c77c;margin-bottom:3px}
+#questTitle{font-weight:bold;color:#fff0bd;font-size:13px}
+#questHint{font-size:11px;color:#c5d4df;margin-top:2px;line-height:1.5}
+#screen{border-color:#c1ad7b;box-shadow:0 0 0 2px #3c4e62,inset 0 0 0 3px #26364c}
+.panel{border-color:#8295a9;box-shadow:0 4px 0 #080d16, inset 0 0 0 1px rgba(255,255,255,.035)}
+#actions button{min-height:44px}
+#touch{grid-template-columns:repeat(3,minmax(48px,58px));grid-template-rows:repeat(2,46px);gap:5px}
+#touch button{font-size:19px;border-color:#c3b17d;background:linear-gradient(#405b78,#263b55);touch-action:none}
+@media(max-width:420px){
+  #app{padding:7px;gap:8px}
+  #hud{font-size:11px}
+  #actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #actions button{min-width:0;padding:9px 5px;font-size:12px}
+  #touch{grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,44px)}
+}
+
 </style>
 </head>
 <body>
 <div id="app">
   <header>
     <h1>ANGLER ODYSSEY</h1>
-    <p>ISEKAI 2D PIXEL EXPLORATION · TURN RPG &amp; TENSION FISHING</p>
+    <p>AN ADVENTURE FOR THE LEGENDARY FISH · 16-BIT FANTASY RPG</p>
   </header>
 
   <section id="title" class="panel">
     <div class="emblem">🎣 ✦ ANGLER ODYSSEY ✦ ⚔</div>
     <p>
-      前世で釣りバカだった主人公は、最後の大物に引きずり込まれて異世界へ転生した。<br>
+      前世で釣りバカだった主人公は、大物に引きずり込まれて異世界へ。<br>
       <b>草原・火山・氷山</b>の2Dドット絵フィールドを旅し、釣り場を塞ぐ魔物とは<b>ターン制バトル</b>。<br>
-      釣り場を確保したら、<b>テンション＆ラインアクション</b>でまだ見ぬ一匹を釣り上げよう！
+      明るく好奇心旺盛な主人公と一緒に、自然豊かな異世界を冒険しよう。<br>目指すは、まだ誰も釣ったことのない幻の魚！
     </p>
     <button class="primary" id="btnNewGame">NEW JOURNEY（最初から）</button>
     <button id="btnContinue">CONTINUE（続きから）</button>
@@ -130,6 +148,12 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none}
       <span>骨 <b id="hudBone">2</b></span>
       <span class="gold">G <b id="hudGold">25</b></span>
       <span class="buff-pill" id="hudCook" style="display:none">料理バフ</span>
+    </div>
+
+    <div id="questStrip" class="panel">
+      <div class="quest-kicker">CURRENT JOURNEY</div>
+      <div id="questTitle">🌿 はじまりの清流を調査しよう</div>
+      <div id="questHint">水辺を見つけて魚を釣り、異世界の冒険を始めよう。</div>
     </div>
 
     <div id="playrow">
@@ -260,6 +284,9 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none}
 
 <script>
 const $ = id => document.getElementById(id);
+const worldCanvas = $("worldCanvas");
+const ctx = worldCanvas.getContext("2d");
+ctx.imageSmoothingEnabled = false;
 const TILE = 32, MAP_W = 36, MAP_H = 22, VIEW_W = 20, VIEW_H = 14;
 
 /* =========================================================
@@ -603,11 +630,11 @@ function buildStageMap(stageId){
     m[3][6] = 8;  // signpost
     m[3][14] = 6; // chest
   }else if(stageId==="volcano"){
-    m[4][2] = 6;  // -> grassland
+    m[4][2] = 9;  // -> grassland
     m[15][32] = 5; // -> glacier
     m[3][17] = 6; // chest
   }else if(stageId==="glacier"){
-    m[4][2] = 6;  // -> volcano
+    m[4][2] = 9;  // -> volcano
     m[3][17] = 6; // chest
   }
 
@@ -630,11 +657,23 @@ function showBanner(text){
 
 function logMsg(msg){ $("log").textContent = msg; }
 
+
+function updateJourney(){
+  const titles = {
+    grassland:["🌿 はじまりの清流を調査しよう","水辺を見つけて魚を釣り、異世界の冒険を始めよう。"],
+    volcano:["🌋 灼熱の溶岩湖を調査しよう","熱に強い釣り具を整え、火山に潜む魚を探そう。"],
+    glacier:["❄️ 氷結の秘境を調査しよう","凍てつく湖の魚影を追い、未知の大物に挑もう。"]
+  };
+  const q = titles[st.stageId] || titles.grassland;
+  if($("questTitle")) $("questTitle").textContent = q[0];
+  if($("questHint")) $("questHint").textContent = q[1];
+}
+
 function updateHud(){
   const sg = getStage();
   st.maxHp = 40 + (st.level - 1) * 8;
   if(st.hp > st.maxHp) st.hp = st.maxHp;
-  $("hudHero").textContent = `釣りバカ転生者 Lv.${st.level}`;
+  $("hudHero").textContent = `異界の釣師 Lv.${st.level}`;
   $("hudArea").textContent = sg.name;
   $("hudHp").textContent = `${st.hp}/${st.maxHp}`;
   $("hudAtk").textContent = getAtk();
@@ -670,6 +709,7 @@ function drawWorldTile(sx, sy, wx, wy, code){
   else if(code===6) ctx.drawImage(bakeSprite("wt_chest_closed", TILES.chest_closed, PAL, 2, 2), px, py);
   else if(code===7) ctx.drawImage(bakeSprite("wt_chest_open", TILES.chest_open, PAL, 2, 2), px, py);
   else if(code===8) ctx.drawImage(bakeSprite("wt_signpost", TILES.signpost, PAL, 2, 2), px, py);
+  else if(code===9) ctx.drawImage(bakeSprite("wt_portal_"+f, TILES["portal_"+f], PAL, 2, 2), px, py);
 }
 
 function drawWorld(){
@@ -734,7 +774,7 @@ function moveHero(dx, dy){
     else if(st.stageId==="volcano") switchStage("glacier", 3, 4, "吹雪の峠を越え、『氷山・極寒湖』へ到達した！");
     return;
   }
-  if(code===6){
+  if(code===9){
     if(st.stageId==="volcano") switchStage("grassland", 30, 15, "『草原・清流』へ戻った。");
     else if(st.stageId==="glacier") switchStage("volcano", 30, 15, "『火山・溶岩湖』へ戻った。");
     return;
@@ -1212,12 +1252,23 @@ $("btnCraft").onclick = openCraft;
 $("btnCloseCraft").onclick = () => { $("craftModal").style.display = "none"; };
 $("btnSave").onclick = () => saveGame(true);
 
+const directionMap = { up:[0,-1], down:[0,1], left:[-1,0], right:[1,0] };
+let touchMoveTimer = null;
+function stopTouchMove(){
+  if(touchMoveTimer){ clearInterval(touchMoveTimer); touchMoveTimer = null; }
+}
 document.querySelectorAll("[data-dir]").forEach(btn => {
-  btn.onclick = () => {
-    const map = { up:[0,-1], down:[0,1], left:[-1,0], right:[1,0] };
-    moveHero(...map[btn.dataset.dir]);
-  };
+  const move = () => moveHero(...directionMap[btn.dataset.dir]);
+  btn.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    stopTouchMove();
+    move();
+    touchMoveTimer = setInterval(move, 165);
+  });
+  ["pointerup","pointerleave","pointercancel"].forEach(ev => btn.addEventListener(ev, stopTouchMove));
+  btn.addEventListener("contextmenu", e => e.preventDefault());
 });
+window.addEventListener("blur", stopTouchMove);
 
 document.addEventListener("keydown", e => {
   const map = {
