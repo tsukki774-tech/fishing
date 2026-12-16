@@ -145,109 +145,20 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none}
   #touch{grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,44px)}
 }
 </style>
-
-<style id="indie-ui-refresh">
-/* ANGLER ODYSSEY — polished indie UI skin (visual-only override) */
-:root{
-  --gold:#f4c76b;--panel:#111e2b;--line:#426075;--ink:#edf6f7;--muted:#a9bdc8;
-  --ok:#70d6a2;--danger:#ff7777;--water:#69d6ee;
-  --ui-bg:rgba(13,27,40,.88);--ui-edge:rgba(145,190,205,.22);
-  --ui-shadow:0 14px 34px rgba(0,0,0,.28);
-}
-body{
-  background:radial-gradient(ellipse at 50% -15%,#29465a 0%,#142b3b 42%,#091521 100%);
-  color:var(--ink);font-family:Inter,"Noto Sans JP","Hiragino Kaku Gothic ProN",system-ui,sans-serif;
-}
-#app{width:min(100%,1040px);padding:clamp(10px,2.2vw,22px);gap:13px}
-header{padding:8px 6px 4px}
-h1{color:#e9f7f8;font-size:clamp(25px,5vw,39px);letter-spacing:.19em;text-shadow:0 3px 0 #18384a,0 0 24px rgba(105,214,238,.22)}
-header p{color:#8fb8c8;font-size:10px;letter-spacing:.2em}
-.panel{
-  background:linear-gradient(145deg,rgba(31,55,70,.94),rgba(13,29,43,.96));
-  border:1px solid var(--ui-edge);border-radius:15px;padding:13px 15px;
-  box-shadow:var(--ui-shadow),inset 0 1px 0 rgba(255,255,255,.055)
-}
-#screen{border:1px solid rgba(173,220,226,.5);border-radius:16px;box-shadow:0 0 0 5px rgba(7,18,29,.58),0 18px 40px rgba(0,0,0,.35);background:#091521}
-#screen:after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid rgba(255,255,255,.08);border-radius:15px}
-#areaBanner{background:rgba(9,24,35,.82);backdrop-filter:blur(10px);border:1px solid rgba(244,199,107,.7);border-radius:999px;padding:8px 20px;box-shadow:0 8px 28px rgba(0,0,0,.3);letter-spacing:.08em}
-#hud{gap:7px 9px;padding:11px 13px;background:rgba(10,25,37,.78);border-color:rgba(140,190,207,.2);border-radius:14px;font-size:12px}
-.pill,.sub-pill,.buff-pill{border-radius:999px;padding:5px 10px;font-size:11px;letter-spacing:.02em}
-.pill{background:rgba(244,199,107,.13);border:1px solid rgba(244,199,107,.42);color:#ffe6ad}
-.sub-pill{background:rgba(105,214,238,.1);border:1px solid rgba(105,214,238,.3);color:#c5f3fa}
-.buff-pill{background:rgba(112,214,162,.12);border:1px solid rgba(112,214,162,.35);color:#bdf5d6}
-.gold{color:#f4c76b}
-button{
-  color:#eaf7f8;background:linear-gradient(180deg,#29485b,#1a3447);
-  border:1px solid rgba(157,203,216,.36);border-radius:11px;padding:10px 14px;
-  box-shadow:0 4px 12px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08);
-  transition:transform .16s ease,filter .16s ease,border-color .16s ease,background .16s ease;
-}
-button:hover{background:linear-gradient(180deg,#355d72,#214357);border-color:rgba(158,224,235,.65);filter:brightness(1.06)}
-button:active{transform:translateY(1px) scale(.985);box-shadow:0 2px 7px rgba(0,0,0,.22)}
-button.primary{background:linear-gradient(135deg,#d9a94f,#9c7135);border-color:#f5d38c;color:#172431;font-weight:800}
-button.primary:hover{background:linear-gradient(135deg,#f0c46e,#b98742)}
-button.fish-btn{background:linear-gradient(135deg,#1684a4,#14536f);border-color:#62d3e8;color:#effdff;font-weight:750}
-button.fish-btn:hover{background:linear-gradient(135deg,#20a0bd,#176987)}
-button.tab-btn{background:rgba(12,27,40,.72);border-color:rgba(145,190,205,.2);color:#adc3ce}
-button.tab-btn.active{background:rgba(105,214,238,.15);border-color:#69d6ee;color:#e4fbff}
-#actions{gap:10px}
-#actions button{min-height:48px;font-size:13px;letter-spacing:.015em}
-#log{background:rgba(9,23,35,.75);border:1px solid rgba(145,190,205,.17);border-radius:12px;color:#c5d9e0;line-height:1.75;padding:11px 14px}
-#questStrip{background:linear-gradient(105deg,rgba(34,73,83,.9),rgba(15,39,52,.94));border:1px solid rgba(105,214,238,.24);border-radius:13px;padding:11px 15px}
-.quest-kicker{color:#8ed9e4;font-size:9px;letter-spacing:.22em;font-weight:800}
-#questTitle{color:#f2f8ed;font-size:14px;margin-top:2px}
-#questHint{color:#b1cbd1;font-size:11px}
-#touch{gap:6px}
-#touch button{border-radius:12px;border:1px solid rgba(157,203,216,.42);background:linear-gradient(180deg,#355a70,#1b394d);box-shadow:0 4px 10px rgba(0,0,0,.25);font-size:18px}
-#touch button:active{background:#4b8195}
-.app-subscreen{
-  background:radial-gradient(ellipse at 50% 0%,rgba(49,85,103,.98),rgba(15,33,48,.99) 60%,#091521 100%);
-  backdrop-filter:blur(18px);padding:clamp(16px,4vw,34px)
-}
-.subscreen-heading{border-bottom:1px solid rgba(145,190,205,.25);padding-bottom:14px;margin-bottom:16px}
-.subscreen-heading h2{color:#eff9f7;font-size:clamp(20px,4vw,27px);letter-spacing:.015em}
-.menu-grid{gap:13px;margin-top:20px}
-.menu-tile{min-height:125px;border:1px solid rgba(145,190,205,.25);border-radius:15px;padding:18px;background:linear-gradient(145deg,rgba(48,82,99,.86),rgba(17,39,55,.95));box-shadow:0 10px 24px rgba(0,0,0,.2);gap:9px}
-.menu-tile strong{color:#f0f8f5;font-size:15px}
-.menu-tile span{color:#a9c5cf;font-size:11px}
-.menu-tile:hover{transform:translateY(-2px);border-color:rgba(105,214,238,.65);background:linear-gradient(145deg,rgba(58,104,121,.95),rgba(20,48,65,.98))}
-.card-grid{gap:12px}
-.info-card{background:rgba(8,23,35,.58);border:1px solid rgba(145,190,205,.22);border-radius:13px;padding:13px;box-shadow:0 7px 18px rgba(0,0,0,.15)}
-.info-card h3{color:#f2d99e}
-#title{background:radial-gradient(ellipse at 50% 0%,rgba(54,91,107,.95),rgba(14,34,49,.98));border-color:rgba(244,199,107,.35);border-radius:18px;padding:clamp(24px,5vw,42px) 18px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
-#title .emblem{color:#f4c76b;text-shadow:0 4px 18px rgba(244,199,107,.3)}
-#titlePortrait{border:1px solid rgba(244,199,107,.65);border-radius:14px;box-shadow:0 10px 24px rgba(0,0,0,.3)}
-#title p{color:#c1d5db;line-height:2}
-#battleOverlay,#fishOverlay{background:radial-gradient(ellipse at 50% 20%,#24485a 0%,#10283a 54%,#071521 100%);backdrop-filter:blur(12px)}
-#battleTop,#fishTop{border-bottom:1px solid rgba(145,190,205,.3);color:#f5d99b;padding-bottom:12px}
-#battleStage,#fishStageWrap{border:1px solid rgba(145,210,220,.52);border-radius:15px;box-shadow:0 0 0 5px rgba(7,18,29,.55),0 16px 38px rgba(0,0,0,.3)}
-.unit-box{background:rgba(8,21,32,.78);backdrop-filter:blur(8px);border:1px solid rgba(244,199,107,.35);border-radius:11px;padding:8px 11px}
-.cmd-panel{background:rgba(12,29,43,.9);border:1px solid rgba(145,190,205,.28);border-radius:15px;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:13px}
-#battleMsg{color:#e0edf0}
-.meter-box{background:rgba(7,19,30,.7);border:1px solid rgba(145,190,205,.22);border-radius:11px;padding:10px}
-.bar-bg{height:13px;border-radius:999px;background:#102638;border:1px solid rgba(145,190,205,.18)}
-.bar-fill{border-radius:999px}
-.reel-hold,.ease-line{border-radius:12px;padding:16px 12px}
-.reel-hold{background:linear-gradient(135deg,#1484a7,#14526e);border-color:#70d8ee}
-.ease-line{background:linear-gradient(135deg,#238a66,#176348);border-color:#80dfb2}
-.rarity-tag{border-radius:999px;padding:4px 10px}
-#cutinModal{backdrop-filter:blur(8px)}
-.cutin-card{background:linear-gradient(155deg,#29475a,#0d2030);border:1px solid rgba(244,199,107,.65);border-radius:18px;box-shadow:0 20px 70px rgba(0,0,0,.5),0 0 35px rgba(244,199,107,.16)}
-@media(max-width:560px){
-  #app{padding:8px;gap:9px}
-  #hud{justify-content:flex-start}
-  #playrow{gap:9px}
-  #actions{gap:8px}
-  #actions button{font-size:12px;border-radius:10px}
-  #touch{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(2,43px)}
-  .menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-  .menu-tile{min-height:108px;padding:12px}
-  .menu-tile strong{font-size:13px}
-}
-@media(max-width:360px){.menu-grid{grid-template-columns:1fr}.menu-tile{min-height:82px}}
-@media(prefers-reduced-motion:reduce){button{transition:none}}
+<style id="odyssey-rebuild-theme">
+:root{--gold:#f6d58a;--panel:#14243a;--line:#577d91;--ink:#f3f7f4;--muted:#b5cbd1;--ok:#69d7a2;--danger:#ff786d;--water:#56c8e8}
+body{background:radial-gradient(ellipse at 50% -15%,#31566b 0,#142638 48%,#08131f 100%);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+#app{max-width:1040px;padding:clamp(8px,2vw,18px);gap:12px}header{padding:10px 6px 4px}header h1{font-family:Georgia,serif;letter-spacing:.12em;color:#ffe2a1;text-shadow:0 2px #6b4829,0 0 22px #e5a94c66}
+.panel{background:linear-gradient(145deg,rgba(37,66,83,.96),rgba(13,29,47,.97));border:1px solid #6c91a0;border-radius:13px;box-shadow:0 8px 24px #02091488,inset 0 1px #ffffff18;padding:13px 15px}
+#screen{border:2px solid #9ab7b7;border-radius:12px;box-shadow:0 0 0 4px #172d40,0 12px 30px #0008}#areaBanner{border:1px solid #f5d58b;border-radius:999px;background:#10283beF;box-shadow:0 5px 24px #0009;padding:9px 22px}
+#hud{justify-content:flex-start;gap:7px}#hud>span{padding:5px 9px;border-radius:8px;background:#081a2a99;border:1px solid #54798b;color:#e4f3ef}#hud .pill{background:#304e66;border-color:#e8c77c;color:#fff0c8}
+button{border:1px solid #86a8b7;border-radius:10px;background:linear-gradient(180deg,#3c6279,#244258);box-shadow:0 4px 0 #0a1a28,0 8px 16px #0003;padding:10px 13px;font-weight:650;transition:filter .15s,transform .12s}button:hover{filter:brightness(1.1)}button.primary{background:linear-gradient(180deg,#a77c3e,#76512c);border-color:#f0d18a;color:#fff5d7}button.fish-btn{background:linear-gradient(180deg,#1686a9,#075579);border-color:#8be5f5}
+#questStrip{border-left:4px solid #e6c77c;background:linear-gradient(100deg,#203e4c,#14283b)}#questTitle{color:#ffe3a2;font-weight:750}#log{border:1px solid #4e7181;border-radius:10px;background:#081725b8;padding:12px 14px;color:#d7e9e8}
+.menu-tile{border-radius:14px;min-height:126px;background:linear-gradient(145deg,#345b70,#19364b);border:1px solid #80a8b6;box-shadow:0 6px 0 #091725,0 12px 22px #0003}.menu-tile strong{color:#ffe3a2}.app-subscreen{background:radial-gradient(ellipse at 50% 0%,#2d5266 0,#142b40 55%,#081522 100%)}.subscreen-heading{border-color:#9b865e}.subscreen-heading h2{color:#ffe2a1}
+.info-card,.meter-box,.unit-box,.cmd-panel{border-radius:12px;background:linear-gradient(145deg,#1b3449ee,#0c1d30f2);border:1px solid #668697;box-shadow:0 6px 18px #0004}#battleOverlay{background:radial-gradient(ellipse at 50% 20%,#34586b 0,#162d43 55%,#071522 100%)}#battleStage{border:2px solid #a9c6c4;border-radius:14px;box-shadow:0 0 0 4px #1a3448,0 16px 36px #0009}.unit-box{background:#081a2bdc;border-color:#d4b87988}#battleTop,#fishTop{border-color:#9d8964}#battleMsg{color:#f7e8bd}#battleCmds button{min-height:48px}
+#fishOverlay{background:radial-gradient(ellipse at 50% 20%,#1b526d 0,#102d46 55%,#061522 100%)}#fishStageWrap{border:2px solid #91d9e5;border-radius:14px;box-shadow:0 0 0 4px #173b50,0 16px 36px #0009}.reel-hold{background:linear-gradient(180deg,#0d9ac2,#075a84);border-color:#9aeafa}.ease-line{background:linear-gradient(180deg,#279c6b,#126344);border-color:#9aefbd}.cutin-card{border:1px solid #f3d18a;border-radius:18px;background:linear-gradient(155deg,#2a5065,#0c1e32);box-shadow:0 0 50px #f3ca7655}
+@media(max-width:560px){#app{padding:7px}#hud{gap:5px}#hud>span{font-size:11px;padding:4px 6px}#battleTop,#fishTop{align-items:flex-start;flex-direction:column}#battleStage{min-height:190px}#battleCmds{gap:7px}.fish-actions{grid-template-columns:1fr 1fr}.reel-hold,.ease-line{padding:14px 6px;font-size:13px}}
 </style>
-
 </head>
 <body>
 <div id="app">
@@ -1215,7 +1126,7 @@ function defaultState(){
 
 function startBattle(forceGuardian = false){
   const sg = getStage();
-  const isGuardian = forceGuardian || isNearWater() || (st.stepCount % 12 === 0);
+  const isGuardian = forceGuardian || (st.stepCount % 12 === 0);
   const pool = sg.mobs || [];
   const pickedMob = pool[Math.floor(Math.random() * Math.max(1, pool.length))];
   const baseE = isGuardian ? sg.guardian : pickedMob;
@@ -1347,6 +1258,7 @@ function drawWorldTile(sx, sy, wx, wy, code){
   const gKey = ((wx*7 + wy*11) % 6 === 0) ? sg.groundAlt : sg.ground;
   const baseKey = gKey === "ice" ? `ice_${f}` : gKey;
   ctx.drawImage(bakeSprite("wt_"+baseKey, TILES[baseKey], PAL, 2, 2), px, py);
+  if(code===0){const seed=Math.abs((wx*92821+wy*68917+st.stageId.length*7919)|0);for(let n=0;n<5;n++){const xx=px+((seed+n*13)%29),yy=py+((seed>>>(3+n*2))%29);ctx.fillStyle=sg.id==="volcano"?(n%2?"#d97842":"#f0a05a"):sg.id==="glacier"?(n%2?"#d9f6f8":"#8bbdca"):(n%2?"#8fca70":"#315b3c");ctx.fillRect(xx,yy,1+(n%2),1);}}
 
   if(code===1) ctx.drawImage(bakeSprite("wt_"+sg.wall, TILES[sg.wall], PAL, 2, 2), px, py);
   else if(code===2) ctx.drawImage(bakeSprite("wt_dirt", TILES.dirt, PAL, 2, 2), px, py);
@@ -1360,60 +1272,6 @@ function drawWorldTile(sx, sy, wx, wy, code){
   else if(code===7) ctx.drawImage(bakeSprite("wt_chest_open", TILES.chest_open, PAL, 2, 2), px, py);
   else if(code===8) ctx.drawImage(bakeSprite("wt_signpost", TILES.signpost, PAL, 2, 2), px, py);
   else if(code===9) ctx.drawImage(bakeSprite("wt_portal_"+f, TILES["portal_"+f], PAL, 2, 2), px, py);
-
-  // 32x32のタイルに1px単位の小さな描き込みを追加して、地面の密度を上げる。
-  drawWorldPixelDetails(px, py, wx, wy, code, sg);
-}
-
-function pixelSeed(x, y, salt = 0){
-  let n = (Math.imul(x + 17, 374761393) + Math.imul(y + 31, 668265263) + Math.imul(salt + 7, 2246822519)) | 0;
-  n = Math.imul(n ^ (n >>> 13), 1274126177);
-  return (n ^ (n >>> 16)) >>> 0;
-}
-
-function drawWorldPixelDetails(px, py, wx, wy, code, stage){
-  const seed = pixelSeed(wx, wy, stage.id.length);
-  const rnd = (i) => pixelSeed(wx + i * 13, wy - i * 7, seed) / 4294967296;
-  if(code === 3){
-    // 水面の反射光と小さな波紋
-    for(let i=0;i<5;i++){
-      const x = 3 + Math.floor(rnd(i) * 26), y = 3 + Math.floor(rnd(i+8) * 25);
-      ctx.fillStyle = stage.id === "glacier" ? (i%2 ? "#b8efff" : "#73cde8") : stage.id === "volcano" ? (i%2 ? "#ffd08a" : "#ff824d") : (i%2 ? "#b9f5ff" : "#67d8ed");
-      ctx.fillRect(px+x, py+y, 2 + (i%2), 1);
-      if(i===1 || i===4){ ctx.fillStyle="rgba(255,255,255,.55)"; ctx.fillRect(px+x+1,py+y-1,1,1); }
-    }
-  }else if(code === 2){
-    // 土の粒、砂利
-    for(let i=0;i<7;i++){
-      const x=2+Math.floor(rnd(i+20)*28), y=2+Math.floor(rnd(i+30)*28);
-      ctx.fillStyle = i%3===0 ? "#e0b77a" : i%3===1 ? "#76543b" : "#ad8052";
-      ctx.fillRect(px+x,py+y, i%2?2:1,1);
-    }
-  }else if(code === 0){
-    const colors = stage.id === "volcano" ? ["#ff9a55","#a84b32","#71352e"] : stage.id === "glacier" ? ["#e5faff","#91d8ee","#4b8eae"] : ["#b8e77a","#6caa54","#397b49"];
-    for(let i=0;i<5;i++){
-      const x=2+Math.floor(rnd(i+40)*27), y=3+Math.floor(rnd(i+50)*25);
-      ctx.fillStyle=colors[i%colors.length];
-      if(i%2===0){ ctx.fillRect(px+x,py+y,1,2); ctx.fillRect(px+x-1,py+y+1,1,1); ctx.fillRect(px+x+1,py+y+1,1,1); }
-      else ctx.fillRect(px+x,py+y,2,1);
-    }
-    if(seed%9===0 && stage.id === "grassland"){
-      const x=5+Math.floor(rnd(70)*21), y=5+Math.floor(rnd(71)*20);
-      ctx.fillStyle="#fff0b6"; ctx.fillRect(px+x,py+y,1,1); ctx.fillStyle="#f2a8bd"; ctx.fillRect(px+x+1,py+y,1,1);
-    }
-  }else if(code === 1){
-    // 木陰・岩壁のハイライト
-    for(let i=0;i<4;i++){
-      const x=3+Math.floor(rnd(i+80)*25), y=3+Math.floor(rnd(i+90)*24);
-      ctx.fillStyle=stage.id === "glacier" ? "#c9f4ff" : stage.id === "volcano" ? "#ff9a5c" : "#8fcf76";
-      ctx.fillRect(px+x,py+y,1,2);
-    }
-  }else if(code === 4){
-    for(let i=0;i<5;i++){
-      const x=4+Math.floor(rnd(i+100)*24), y=2+Math.floor(rnd(i+110)*28);
-      ctx.fillStyle=i%2 ? "#d6a66a" : "#714b32"; ctx.fillRect(px+x,py+y,2,1);
-    }
-  }
 }
 
 function drawWorld(){
@@ -1439,8 +1297,8 @@ function drawWorld(){
 
   const flipX = st.dir === "left";
   const poseKey = (st.stepFrame % 2 === 1) ? `walk_${animTick % 5}` : `idle_${animTick % 4}`;
-  const hSpr = getHeroSprite(poseKey, 44, 44, flipX);
-  ctx.drawImage(hSpr, hx - 6, hy - 12);
+  const hSpr = getHeroSprite(poseKey, 36, 36, flipX);
+  ctx.drawImage(hSpr, hx - 2, hy - 5);
 }
 
 function isNearWater(){
@@ -1521,32 +1379,8 @@ function moveHero(dx, dy){
 }
 
 /* =========================================================
-   TURN-BASED BATTLE
+   TURN-BASED BATTLE UI
    ========================================================= */
-function startBattle(){
-  const sg = getStage();
-  const baseE = sg.enemy;
-  const maxHp = baseE.hp + (st.level - 1) * 6;
-  battleState = {
-    name: baseE.name,
-    sprite: baseE.sprite,
-    hp: maxHp,
-    maxHp,
-    atk: baseE.atk + Math.floor(st.level / 2),
-    exp: baseE.exp,
-    gold: baseE.gold,
-    bone: baseE.bone
-  };
-  $("battleOverlay").classList.add("active");
-  $("battleSub").textContent = `${sg.name} ／ 釣り場の魔物を排除しよう！`;
-  $("battleBuffInfo").textContent = st.cookBuff ? `料理バフ発動中 (${st.cookBuff.toUpperCase()})` : "";
-  $("bHeroName").textContent = `主人公 Lv.${st.level}`;
-  $("bEnemyName").textContent = battleState.name;
-  syncBattleUI();
-  drawBattle();
-  setBattleMsg(`${battleState.name}が現れた！釣り場を守る魔物を蹴散らせ！`);
-}
-
 function setBattleMsg(txt){
   $("battleMsg").textContent = txt;
   $("bHeroHp").textContent = `${st.hp} / ${st.maxHp}`;
@@ -1568,69 +1402,20 @@ function showBattlePop(val, kind){
   setTimeout(()=>el.remove(), 820);
 }
 
-function drawBattleBackdrop(g, stageId){
-  // 奥行きのある遠景・地面の粒子をピクセル単位で描く
-  if(stageId === "grassland"){
-    g.fillStyle="#86c5c1"; g.fillRect(0,0,640,72);
-    g.fillStyle="#6ca5a0"; g.fillRect(0,72,640,42);
-    g.fillStyle="#477c61"; g.fillRect(0,114,640,61);
-    for(let i=0;i<18;i++){ const x=i*39+(i%3)*7; g.fillStyle=i%2?"#3f7258":"#568a63"; g.fillRect(x,91+(i%4)*7,26,22); g.fillRect(x+7,82+(i%3)*6,13,18); }
-    g.fillStyle="#75a96a"; g.fillRect(0,175,640,145);
-    g.fillStyle="#4c8955"; for(let i=0;i<54;i++){const x=(i*73)%640,y=184+(i*29)%128;g.fillRect(x,y,2+(i%3),1);}
-  }else if(stageId === "volcano"){
-    g.fillStyle="#5b2930"; g.fillRect(0,0,640,175);
-    g.fillStyle="#9b3c2c"; for(let i=0;i<12;i++){const x=i*57;g.fillRect(x,92+(i%3)*12,42,83);g.fillRect(x+10,76+(i%4)*9,22,24);}
-    g.fillStyle="#39232a"; g.fillRect(0,175,640,145);
-    g.fillStyle="#e16a37"; for(let i=0;i<36;i++){const x=(i*83)%640,y=190+(i*37)%118;g.fillRect(x,y,3,1);}
-    g.fillStyle="#ffb05c"; for(let i=0;i<8;i++){const x=(i*97+23)%640,y=210+(i*31)%90;g.fillRect(x,y,2,2);}
-  }else{
-    g.fillStyle="#8bc8e2"; g.fillRect(0,0,640,175);
-    g.fillStyle="#b9e8f4"; for(let i=0;i<16;i++){const x=i*43;g.fillRect(x,75+(i%4)*13,35,5);g.fillRect(x+8,66+(i%3)*12,19,9);}
-    g.fillStyle="#467d9e"; g.fillRect(0,175,640,145);
-    g.fillStyle="#b8eaf5"; for(let i=0;i<42;i++){const x=(i*67)%640,y=190+(i*31)%120;g.fillRect(x,y,4+(i%3),1);}
-  }
-  // 手前の草・石で地面に細かな情報量を追加
-  for(let i=0;i<30;i++){
-    const x=(i*97+19)%640, y=276+(i*17)%39;
-    g.fillStyle=stageId==="glacier"?"#c8f4ff":stageId==="volcano"?"#f08a4d":"#b3d77a";
-    g.fillRect(x,y,2,2);
-    if(i%3===0){g.fillStyle="#172b36";g.fillRect(x+3,y+1,3,1);}
-  }
-}
-
 function drawBattle(){
   if(!battleState) return;
-  const c = $("battleCanvas"), g = c.getContext("2d");
-  g.imageSmoothingEnabled = false;
-  g.clearRect(0,0,640,320);
-
-  drawBattleBackdrop(g, st.stageId);
-
-  const bob = (animTick % 2 === 0) ? 0 : -4;
-  g.fillStyle = "rgba(9, 14, 24, 0.65)";
-  g.beginPath();
-  g.ellipse(177, 258, 56, 15, 0, 0, Math.PI * 2);
-  g.fill();
-  g.strokeStyle = "rgba(255, 243, 196, 0.85)";
-  g.lineWidth = 2;
-  g.stroke();
-
-  const hPose = (animTick % 2 === 0) ? "idle_0" : "idle_2";
-  const hSpr = getHeroSprite(hPose, 136, 136, false);
-  g.drawImage(hSpr, 110, 130 + bob);
-
-  g.fillStyle = "rgba(9, 14, 24, 0.65)";
-  g.beginPath();
-  g.ellipse(498, 258, 64, 16, 0, 0, Math.PI * 2);
-  g.fill();
-  g.strokeStyle = "rgba(255, 243, 196, 0.7)";
-  g.lineWidth = 2;
-  g.stroke();
-
-  const eSpr = getEnemySprite(battleState.sprite, 170, 158);
-  g.drawImage(eSpr, 414, 112 - bob);
+  const c=$("battleCanvas"),g=c.getContext("2d");g.imageSmoothingEnabled=false;g.clearRect(0,0,640,320);
+  const v=st.stageId==="volcano",i=st.stageId==="glacier";
+  const sky=v?"#301b28":i?"#193b59":"#294d68", ridge=v?"#71392d":i?"#527f99":"#477b64", ground=v?"#60382d":i?"#9cc8d2":"#477b49";
+  g.fillStyle=sky;g.fillRect(0,0,640,200);
+  for(let n=0;n<3;n++){g.fillStyle=n===0?sky:ridge;g.beginPath();g.moveTo(0,175+n*8);for(let x=0;x<=640;x+=32)g.lineTo(x,112+n*19+Math.sin((x+n*37)*.02)*17+Math.sin(x*.047)*6);g.lineTo(640,210);g.lineTo(0,210);g.closePath();g.fill();}
+  for(let n=0;n<45;n++){g.fillStyle=v?(n%2?"#f18b48":"#ffc36d"):i?"#d8f5ff":"#d9f0d5";g.globalAlpha=.25+(n%3)*.15;g.fillRect((n*83+13)%640,20+(n*31)%140,2+n%3,2);}
+  g.globalAlpha=1;g.fillStyle=ground;g.fillRect(0,195,640,125);
+  for(let n=0;n<160;n++){g.fillStyle=v?(n%2?"#a14d31":"#e0783b"):i?(n%2?"#d9f2f4":"#7da9bb"):(n%2?"#79ad61":"#294e3c");g.fillRect((n*47+13)%640,198+(n*29)%120,2+n%3,1+n%2);}
+  g.fillStyle="rgba(5,10,18,.5)";g.beginPath();g.ellipse(177,258,56,15,0,0,Math.PI*2);g.fill();
+  const bob=animTick%2===0?0:-4;const hero=getHeroSprite(animTick%2===0?"idle_0":"idle_2",118,118,false);g.drawImage(hero,118,144+bob);
+  g.beginPath();g.ellipse(498,258,64,16,0,0,Math.PI*2);g.fill();const enemy=getEnemySprite(battleState.sprite,152,140);g.drawImage(enemy,422,124-bob);
 }
-
 function endBattleWin(){
   const b = battleState;
   st.exp += b.exp;
@@ -1818,50 +1603,17 @@ function fishLoop(now){
 }
 
 function drawFishScene(now){
-  const c = $("fishCanvas"), g = c.getContext("2d");
-  g.imageSmoothingEnabled = false;
-  const sg = getStage();
-  g.clearRect(0,0,640,320);
-
-  g.fillStyle = sg.id==="volcano" ? "#2b1215" : sg.id==="glacier" ? "#1b3b5c" : "#3b6e8c";
-  g.fillRect(0,0,640,120);
-  g.fillStyle = sg.id==="volcano" ? "#c2410c" : sg.id==="glacier" ? "#0e7490" : "#0284c7";
-  g.fillRect(0,120,640,200);
-
-  // 遠景の岸辺、岩、波のハイライトを追加して釣り場を豊かにする
-  const bank = sg.id==="volcano" ? "#6b3028" : sg.id==="glacier" ? "#9bd8e9" : "#4e8154";
-  g.fillStyle=bank;
-  for(let i=0;i<18;i++){const x=i*39;g.fillRect(x,102+(i%4)*4,30,20);g.fillRect(x+7,94+(i%3)*5,16,12);}
-  g.fillStyle=sg.id==="volcano"?"#ffb05c":sg.id==="glacier"?"#d8fbff":"#a6e9a0";
-  for(let i=0;i<24;i++){const x=(i*83+11)%640,y=128+(i*37)%178;g.fillRect(x,y,3+(i%3),1);}
-  g.fillStyle="rgba(220,250,255,.65)";
-  for(let i=0;i<12;i++){const x=(i*53+17)%640,y=145+(i*41)%150;g.fillRect(x,y,5,1);}
-
-  g.fillStyle = "rgba(9, 14, 24, 0.65)";
-  g.beginPath();
-  g.ellipse(95, 130, 42, 10, 0, 0, Math.PI * 2);
-  g.fill();
-
-  const hPose = fishState.reeling ? "fish_reel" : (fishState.thrashing ? "fish_bite_1" : "fish_line");
-  const hSpr = getHeroSprite(hPose, 118, 112, false);
-  g.drawImage(hSpr, 36, 22);
-
-  const ratio = Math.max(0.06, Math.min(1, fishState.dist / fishState.fish.dist));
-  const fx = 160 + ratio * 380 + Math.sin(now * 0.015) * (fishState.thrashing ? 14 : 4);
-  const fy = 195 + Math.cos(now * 0.009) * 18;
-
-  g.strokeStyle = fishState.tension >= 80 ? "#ef5350" : "#f8fafc";
-  g.lineWidth = fishState.reeling ? 3 : 2;
-  g.beginPath();
-  g.moveTo(136, 54);
-  g.lineTo(fx + 18, fy + 16);
-  g.stroke();
-
-  const fGrid = FISH_SPRITES["r"+fishState.fish.rarity] || FISH_SPRITES.r1;
-  const fSpr = bakeSprite("ff_"+fishState.fish.rarity, fGrid, PAL, 4, 2);
-  g.drawImage(fSpr, fx, fy);
+  const c=$("fishCanvas"),g=c.getContext("2d");g.imageSmoothingEnabled=false;const sg=getStage(),v=sg.id==="volcano",i=sg.id==="glacier";g.clearRect(0,0,640,320);
+  g.fillStyle=v?"#351c27":i?"#183b59":"#376b78";g.fillRect(0,0,640,126);
+  g.fillStyle=v?"#542b2a":i?"#7199ad":"#355d49";g.beginPath();g.moveTo(0,120);for(let x=0;x<=640;x+=32)g.lineTo(x,92+Math.sin(x*.025)*15+Math.sin(x*.061)*7);g.lineTo(640,150);g.lineTo(0,150);g.closePath();g.fill();
+  g.fillStyle=v?"#9b3d25":i?"#287b9a":"#087eaa";g.fillRect(0,126,640,194);
+  for(let n=0;n<115;n++){g.globalAlpha=.18+(n%4)*.08;g.fillStyle=v?(n%2?"#ffb35e":"#e16a32"):i?(n%2?"#b9f2f5":"#7ed4df"):(n%2?"#8be8e5":"#32b8d0");g.fillRect((n*71+Math.floor(now*.018)%71)%640,136+(n*43)%178,5+n%15,1+n%2);}g.globalAlpha=1;
+  const pose=fishState.reeling?"fish_reel":fishState.thrashing?"fish_bite_1":"fish_line";g.drawImage(getHeroSprite(pose,118,112,false),36,22);
+  const ratio=Math.max(.06,Math.min(1,fishState.dist/fishState.fish.dist)),fx=160+ratio*380+Math.sin(now*.015)*(fishState.thrashing?14:4),fy=195+Math.cos(now*.009)*18;
+  g.strokeStyle=v?"#ffc16b":"#c9f7ff";for(let r=0;r<3;r++){g.beginPath();g.ellipse(fx+20,fy+36,18+r*10,4+r*3,0,0,Math.PI*2);g.stroke();}
+  g.strokeStyle=fishState.tension>=80?"#ff746d":"#f8fafc";g.lineWidth=fishState.reeling?3:2;g.beginPath();g.moveTo(136,54);g.quadraticCurveTo(260,105,fx+18,fy+16);g.stroke();
+  const grid=FISH_SPRITES["r"+fishState.fish.rarity]||FISH_SPRITES.r1;g.drawImage(bakeSprite("ff_"+fishState.fish.rarity,grid,PAL,3,2),fx,fy);
 }
-
 function onCaughtFish(f){
   st.fishCount++;
   const boneGain = f.rarity;
@@ -2011,6 +1763,9 @@ function loadGame(){
 
 $("btnNewGame").onclick = () => {
   st = defaultState();
+  battleState = null; fishState = null;
+  $("battleOverlay").classList.remove("active"); $("fishOverlay").classList.remove("active");
+  showSubscreen("");
   stageMaps = {};
   getStageMap("grassland");
   $("title").style.display = "none";
